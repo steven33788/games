@@ -27,8 +27,12 @@
 
     body {
       background-color: var(--bg-color);
-      /* 支援多種副檔名備用 (jpg/jpeg/webp)，預設為 lobby-bg.jpg */
-      background-image: url('./assets/lobby-bg.jpg'), url('./assets/lobby-bg.jpeg'), linear-gradient(135deg, #060913 0%, #0d1527 100%);
+      background-image:
+        url('./assets/lobby-bg.jpg'),
+        url('./assets/lobby-bg.jpeg'),
+        url('./assets/lobby-bg.png'),
+        url('./assets/lobby-bg.webp'),
+        linear-gradient(135deg, #060913 0%, #0d1527 100%);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
@@ -41,11 +45,10 @@
       position: relative;
     }
 
-    /* 背景暗化遮罩，增強卡片與文字的可讀性 */
     body::before {
       content: "";
       position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 0;
       background: radial-gradient(circle at 50% 30%, rgba(6, 9, 19, 0.4) 0%, rgba(6, 9, 19, 0.9) 100%);
       z-index: 1;
       pointer-events: none;
@@ -85,7 +88,7 @@
       font-size: 1.05rem;
       margin-top: 10px;
       font-weight: 500;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
     }
 
     .grid {
@@ -109,8 +112,8 @@
       color: inherit;
       display: flex;
       flex-direction: column;
-      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
-                  border-color 0.3s ease, 
+      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+                  border-color 0.3s ease,
                   box-shadow 0.3s ease;
       box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
     }
@@ -118,19 +121,19 @@
     .card-img-wrapper {
       position: relative;
       width: 100%;
-      aspect-ratio: 16/9;
+      aspect-ratio: 16 / 9;
       overflow: hidden;
       background: #0f172a;
     }
 
-    /* 萬一圖片載入失敗時的預設漸層背景 */
     .card-img-fallback {
       position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
+      inset: 0;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 3rem;
       z-index: 1;
     }
 
@@ -154,8 +157,8 @@
       border-radius: 30px;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       z-index: 3;
     }
 
@@ -203,7 +206,6 @@
       transition: all 0.3s ease;
     }
 
-    /* 懸停動效 */
     .card:hover {
       transform: translateY(-8px);
       border-color: rgba(56, 189, 248, 0.6);
@@ -244,13 +246,14 @@
   </header>
 
   <main class="grid">
-    <!-- 1. 猜歌遊戲 -->
-    <a href="./song-guess.html" class="card">
+    <!-- 1. 雙人猜歌大賽 -->
+    <a href="./song-guess/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">🎵</div>
         <picture>
           <source srcset="./assets/song-guess.webp" type="image/webp">
           <source srcset="./assets/song-guess.jpeg" type="image/jpeg">
+          <source srcset="./assets/song-guess.png" type="image/png">
           <img src="./assets/song-guess.jpg" alt="雙人猜歌大賽" class="card-img" onerror="this.style.display='none';" />
         </picture>
         <span class="tag music">音樂競速 🎵</span>
@@ -267,13 +270,14 @@
       </div>
     </a>
 
-    <!-- 2. BOMBANANA -->
-    <a href="./bombanana.html" class="card">
+    <!-- 2. BOMBANANA 拆彈專家 -->
+    <a href="./bombanana/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">💣</div>
         <picture>
           <source srcset="./assets/bombanana.webp" type="image/webp">
           <source srcset="./assets/bombanana.jpeg" type="image/jpeg">
+          <source srcset="./assets/bombanana.png" type="image/png">
           <img src="./assets/bombanana.jpg" alt="BOMBANANA 拆彈專家" class="card-img" onerror="this.style.display='none';" />
         </picture>
         <span class="tag coop">雙人合作 💣</span>
@@ -291,13 +295,14 @@
     </a>
 
     <!-- 3. 海戰棋 -->
-    <a href="./battleship.html" class="card">
+    <a href="./battleship/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">🚢</div>
         <picture>
           <source srcset="./assets/battleship.webp" type="image/webp">
           <source srcset="./assets/battleship.jpeg" type="image/jpeg">
-          <img src="./assets/battleship.jpg" alt="海戰棋" class="card-img" onerror="this.style.display='none';" />
+          <source srcset="./assets/battleship.png" type="image/png">
+          <img src="./assets/battleship.jpg" alt="海戰棋 Battleship" class="card-img" onerror="this.style.display='none';" />
         </picture>
         <span class="tag versus">策略對戰 🚢</span>
       </div>
@@ -313,13 +318,14 @@
       </div>
     </a>
 
-    <!-- 4. 1A2B -->
-    <a href="./1a2b.html" class="card">
+    <!-- 4. 1A2B 猜數字 -->
+    <a href="./1a2b/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">🔢</div>
         <picture>
           <source srcset="./assets/1a2b.webp" type="image/webp">
           <source srcset="./assets/1a2b.jpeg" type="image/jpeg">
+          <source srcset="./assets/1a2b.png" type="image/png">
           <img src="./assets/1a2b.jpg" alt="1A2B 猜數字" class="card-img" onerror="this.style.display='none';" />
         </picture>
         <span class="tag logic">邏輯推理 🔢</span>
@@ -336,13 +342,14 @@
       </div>
     </a>
 
-    <!-- 5. 賓果 -->
-    <a href="./bingo.html" class="card">
+    <!-- 5. 賓果連線 -->
+    <a href="./bingo/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">🎯</div>
         <picture>
           <source srcset="./assets/bingo.webp" type="image/webp">
           <source srcset="./assets/bingo.jpeg" type="image/jpeg">
+          <source srcset="./assets/bingo.png" type="image/png">
           <img src="./assets/bingo.jpg" alt="賓果連線 Bingo" class="card-img" onerror="this.style.display='none';" />
         </picture>
         <span class="tag casual">休閒連線 🎯</span>
@@ -359,13 +366,14 @@
       </div>
     </a>
 
-    <!-- 6. 暗棋 -->
-    <a href="./dark-chess.html" class="card">
+    <!-- 6. 台灣暗棋 -->
+    <a href="./dark-chess/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">♟️</div>
         <picture>
           <source srcset="./assets/dark-chess.webp" type="image/webp">
           <source srcset="./assets/dark-chess.jpeg" type="image/jpeg">
+          <source srcset="./assets/dark-chess.png" type="image/png">
           <img src="./assets/dark-chess.jpg" alt="台灣暗棋" class="card-img" onerror="this.style.display='none';" />
         </picture>
         <span class="tag versus">經典棋類 ♟️</span>
