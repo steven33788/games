@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雙人連線遊樂場 | Arcade Lobby</title>
+  <title>雙人連線遊樂場 | ARCADE LOBBY</title>
   <style>
     :root {
-      --bg-color: #0f172a;
-      --card-bg: #1e293b;
-      --card-hover: #273549;
+      --bg-color: #060913;
+      --card-bg: rgba(23, 33, 56, 0.75);
+      --card-hover-border: #38bdf8;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --border: #334155;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #a855f7;
+      --accent-yellow: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-green: #10b981;
     }
 
     * {
@@ -24,248 +27,318 @@
 
     body {
       background-color: var(--bg-color);
+      background-image: url('./assets/lobby-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 40px 20px;
+      padding: 50px 20px;
+      position: relative;
+    }
+
+    /* 背景暗化遮罩確保文字與卡片清晰 */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(6, 9, 19, 0.4) 0%, rgba(6, 9, 19, 0.9) 100%);
+      z-index: 1;
+      pointer-events: none;
     }
 
     header {
+      position: relative;
+      z-index: 2;
       text-align: center;
-      margin-bottom: 32px;
-      max-width: 680px;
+      margin-bottom: 45px;
+      max-width: 700px;
+    }
+
+    .logo-container {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .badge-top {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: var(--accent-cyan);
+      text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+      text-transform: uppercase;
+      margin-bottom: 6px;
     }
 
     h1 {
-      font-size: 2.2rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #00f2fe, #4facfe, #a855f7);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 10px;
+      filter: drop-shadow(0 2px 8px rgba(79, 172, 254, 0.4));
+      text-transform: uppercase;
     }
 
     header p {
       color: var(--text-muted);
-      font-size: 1rem;
-      line-height: 1.5;
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 28px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .filter-btn {
-      background: var(--card-bg);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      padding: 8px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: all 0.2s ease;
-    }
-
-    .filter-btn:hover {
-      color: var(--text-main);
-      border-color: var(--accent);
-    }
-
-    .filter-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
+      font-size: 1.05rem;
+      margin-top: 10px;
+      font-weight: 500;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
     }
 
     .grid {
+      position: relative;
+      z-index: 2;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 28px;
       width: 100%;
-      max-width: 1020px;
+      max-width: 1100px;
     }
 
     .card {
       background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      overflow: hidden;
       text-decoration: none;
       color: inherit;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .card-img-wrapper {
       position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
       overflow: hidden;
+      background: #0b1120;
     }
 
-    .card:hover {
-      transform: translateY(-4px);
-      background: var(--card-hover);
-      border-color: var(--accent);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 14px;
-    }
-
-    .icon {
-      font-size: 2.2rem;
-      line-height: 1;
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
     }
 
     .tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
       font-size: 0.75rem;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
+      padding: 5px 12px;
+      border-radius: 30px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.2);
     }
 
-    .tag.coop {
-      background: rgba(251, 191, 36, 0.15);
-      color: #fbbf24;
-    }
+    .tag.music { background: rgba(244, 63, 94, 0.85); color: #fff; }
+    .tag.coop { background: rgba(245, 158, 11, 0.85); color: #fff; }
+    .tag.versus { background: rgba(6, 182, 212, 0.85); color: #fff; }
+    .tag.logic { background: rgba(16, 185, 129, 0.85); color: #fff; }
+    .tag.casual { background: rgba(168, 85, 247, 0.85); color: #fff; }
 
-    .tag.music {
-      background: rgba(244, 114, 182, 0.15);
-      color: #f472b6;
+    .card-content {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
     }
 
     .card h2 {
-      font-size: 1.25rem;
-      margin-bottom: 8px;
-      color: var(--text-main);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #fff;
+      transition: color 0.2s ease;
     }
 
     .card p {
       color: var(--text-muted);
       font-size: 0.9rem;
-      line-height: 1.5;
-      margin-bottom: 20px;
+      line-height: 1.6;
+      margin-bottom: 22px;
     }
 
-    .play-link {
-      font-size: 0.9rem;
+    .play-btn {
+      font-size: 0.95rem;
       font-weight: 700;
-      color: var(--accent);
+      color: #fff;
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 12px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    /* 懸停效果：亮邊、發光、縮放 */
+    .card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 15px 35px rgba(6, 182, 212, 0.25), 0 0 15px rgba(56, 189, 248, 0.1);
+    }
+
+    .card:hover .card-img {
+      transform: scale(1.06);
+    }
+
+    .card:hover h2 {
+      color: var(--accent-cyan);
+    }
+
+    .card:hover .play-btn {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      border-color: #38bdf8;
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
     }
 
     footer {
-      margin-top: 48px;
-      color: var(--text-muted);
+      position: relative;
+      z-index: 2;
+      margin-top: 60px;
+      color: rgba(148, 163, 184, 0.6);
       font-size: 0.85rem;
       text-align: center;
+      letter-spacing: 1px;
     }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>ARCADE LOBBY</h1>
-    <p>選擇一款遊戲建立房間，將房號傳給好友即可即時連線遊玩</p>
+    <div class="badge-top">MULTIPLE ONLINE PARTY GAMES</div>
+    <h1>Arcade Lobby</h1>
+    <p>建立房間，將房號傳給好友即可即時連線遊玩</p>
   </header>
 
-  <div class="filter-bar">
-    <button class="filter-btn active" data-filter="all">全部遊戲 (6)</button>
-    <button class="filter-btn" data-filter="versus">雙人對戰</button>
-    <button class="filter-btn" data-filter="coop">雙人合作</button>
-    <button class="filter-btn" data-filter="party">音樂派對</button>
-  </div>
-
-  <main class="grid" id="game-grid">
+  <main class="grid">
     <!-- 1. 猜歌遊戲 -->
-    <a href="./song-guess.html" class="card" data-category="party">
-      <div>
-        <div class="card-top">
-          <span class="icon">🎵</span>
-          <span class="tag music">音樂競速</span>
-        </div>
-        <h2>雙人猜歌大賽</h2>
-        <p>自訂歌手題庫與前奏/副歌秒數，支援選擇題與手打搶答，比拚聽歌反應速度。</p>
+    <a href="./song-guess.html" class="card">
+      <div class="card-img-wrapper">
+        <img src="./assets/song-guess.jpg" alt="雙人猜歌大賽" class="card-img" />
+        <span class="tag music">音樂競速 🎵</span>
       </div>
-      <div class="play-link">進入遊戲 →</div>
+      <div class="card-content">
+        <div>
+          <h2>雙人猜歌大賽</h2>
+          <p>自訂歌手題庫與前奏/副歌秒數，支援選擇題與手打搶答，比拚聽歌反應速度。</p>
+        </div>
+        <div class="play-btn">
+          <span>開始連線</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </div>
     </a>
 
     <!-- 2. BOMBANANA -->
-    <a href="./bombanana.html" class="card" data-category="coop">
-      <div>
-        <div class="card-top">
-          <span class="icon">💣</span>
-          <span class="tag coop">雙人合作</span>
-        </div>
-        <h2>BOMBANANA 拆彈專家</h2>
-        <p>一人負責拆彈、一人翻閱手冊，限時 3 分鐘內透過語音溝通解除所有機關模組。</p>
+    <a href="./bombanana.html" class="card">
+      <div class="card-img-wrapper">
+        <img src="./assets/bombanana.jpg" alt="BOMBANANA 拆彈專家" class="card-img" />
+        <span class="tag coop">雙人合作 💣</span>
       </div>
-      <div class="play-link">進入遊戲 →</div>
+      <div class="card-content">
+        <div>
+          <h2>BOMBANANA 拆彈專家</h2>
+          <p>一人負責拆彈、一人翻閱手冊，限時 3 分鐘內透過語音溝通解除所有機關模組。</p>
+        </div>
+        <div class="play-btn">
+          <span>開始連線</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </div>
     </a>
 
     <!-- 3. 海戰棋 -->
-    <a href="./battleship.html" class="card" data-category="versus">
-      <div>
-        <div class="card-top">
-          <span class="icon">🚢</span>
-          <span class="tag">策略對戰</span>
-        </div>
-        <h2>海戰棋 Battleship</h2>
-        <p>部署艦隊陣型，支援經典模式、連擊模式與齊射規則，精準鎖定並擊沉對手戰艦。</p>
+    <a href="./battleship.html" class="card">
+      <div class="card-img-wrapper">
+        <img src="./assets/battleship.jpg" alt="海戰棋" class="card-img" />
+        <span class="tag versus">策略對戰 🚢</span>
       </div>
-      <div class="play-link">進入遊戲 →</div>
+      <div class="card-content">
+        <div>
+          <h2>海戰棋 Battleship</h2>
+          <p>部署艦隊陣型，支援經典模式、連擊模式與齊射規則，精準鎖定並擊沉對手戰艦。</p>
+        </div>
+        <div class="play-btn">
+          <span>開始連線</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </div>
     </a>
 
     <!-- 4. 1A2B -->
-    <a href="./1a2b.html" class="card" data-category="versus">
-      <div>
-        <div class="card-top">
-          <span class="icon">🔢</span>
-          <span class="tag">邏輯推理</span>
-        </div>
-        <h2>1A2B 猜數字</h2>
-        <p>內建 4×10 數位筆記矩陣與快速刪去法，先一步推敲出對方 4 位數密碼者獲勝。</p>
+    <a href="./1a2b.html" class="card">
+      <div class="card-img-wrapper">
+        <img src="./assets/1a2b.jpg" alt="1A2B 猜數字" class="card-img" />
+        <span class="tag logic">邏輯推理 🔢</span>
       </div>
-      <div class="play-link">進入遊戲 →</div>
+      <div class="card-content">
+        <div>
+          <h2>1A2B 猜數字</h2>
+          <p>內建 4×10 數位筆記矩陣與快速刪去法，先一步推敲出對方 4 位數密碼者獲勝。</p>
+        </div>
+        <div class="play-btn">
+          <span>開始連線</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </div>
     </a>
 
     <!-- 5. 賓果 -->
-    <a href="./bingo.html" class="card" data-category="versus">
-      <div>
-        <div class="card-top">
-          <span class="icon">🎯</span>
-          <span class="tag">休閒連線</span>
-        </div>
-        <h2>賓果連線 Bingo</h2>
-        <p>支援 5×5、7×7 與 9×9 三種盤面規格，隨機決定先後手，率先達成指定連線數獲勝。</p>
+    <a href="./bingo.html" class="card">
+      <div class="card-img-wrapper">
+        <img src="./assets/bingo.jpg" alt="賓果連線 Bingo" class="card-img" />
+        <span class="tag casual">休閒連線 🎯</span>
       </div>
-      <div class="play-link">進入遊戲 →</div>
+      <div class="card-content">
+        <div>
+          <h2>賓果連線 Bingo</h2>
+          <p>支援 5×5、7×7 與 9×9 三種盤面規格，隨機決定先後手，率先達成指定連線數獲勝。</p>
+        </div>
+        <div class="play-btn">
+          <span>開始連線</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </div>
     </a>
 
     <!-- 6. 暗棋 -->
-    <a href="./dark-chess.html" class="card" data-category="versus">
-      <div>
-        <div class="card-top">
-          <span class="icon">♟️</span>
-          <span class="tag">經典棋類</span>
-        </div>
-        <h2>台灣暗棋</h2>
-        <p>經典半盤翻棋對弈，即時同步雙方翻子與吃子狀態，隨時開局來一場腦力博弈。</p>
+    <a href="./dark-chess.html" class="card">
+      <div class="card-img-wrapper">
+        <img src="./assets/dark-chess.jpg" alt="台灣暗棋" class="card-img" />
+        <span class="tag versus">經典棋類 ♟️</span>
       </div>
-      <div class="play-link">進入遊戲 →</div>
+      <div class="card-content">
+        <div>
+          <h2>台灣暗棋 Dark Chess</h2>
+          <p>經典半盤翻棋對弈，即時同步雙方翻子與吃子狀態，隨時開局來一場腦力博弈。</p>
+        </div>
+        <div class="play-btn">
+          <span>開始連線</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </div>
     </a>
   </main>
 
@@ -273,25 +346,5 @@
     Powered by Firebase Firestore & GitHub Pages
   </footer>
 
-  <script>
-    const buttons = document.querySelectorAll('.filter-btn');
-    const cards = document.querySelectorAll('.card');
-
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        const filter = btn.dataset.filter;
-        cards.forEach(card => {
-          if (filter === 'all' || card.dataset.category === filter) {
-            card.style.display = 'flex';
-          } else {
-            card.style.display = 'none';
-          }
-        });
-      });
-    });
-  </script>
 </body>
 </html>
