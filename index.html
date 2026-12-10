@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雙人連線遊樂場 | Arcade Lobby</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --card-hover: #273549;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+      max-width: 680px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .filter-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1020px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .icon {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+    }
+
+    .tag.coop {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+    }
+
+    .tag.music {
+      background: rgba(244, 114, 182, 0.15);
+      color: #f472b6;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .play-link {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    footer {
+      margin-top: 48px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ARCADE LOBBY</h1>
+    <p>選擇一款遊戲建立房間，將房號傳給好友即可即時連線遊玩</p>
+  </header>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">全部遊戲 (6)</button>
+    <button class="filter-btn" data-filter="versus">雙人對戰</button>
+    <button class="filter-btn" data-filter="coop">雙人合作</button>
+    <button class="filter-btn" data-filter="party">音樂派對</button>
+  </div>
+
+  <main class="grid" id="game-grid">
+    <!-- 1. 猜歌遊戲 -->
+    <a href="./song-guess.html" class="card" data-category="party">
+      <div>
+        <div class="card-top">
+          <span class="icon">🎵</span>
+          <span class="tag music">音樂競速</span>
+        </div>
+        <h2>雙人猜歌大賽</h2>
+        <p>自訂歌手題庫與前奏/副歌秒數，支援選擇題與手打搶答，比拚聽歌反應速度。</p>
+      </div>
+      <div class="play-link">進入遊戲 →</div>
+    </a>
+
+    <!-- 2. BOMBANANA -->
+    <a href="./bombanana.html" class="card" data-category="coop">
+      <div>
+        <div class="card-top">
+          <span class="icon">💣</span>
+          <span class="tag coop">雙人合作</span>
+        </div>
+        <h2>BOMBANANA 拆彈專家</h2>
+        <p>一人負責拆彈、一人翻閱手冊，限時 3 分鐘內透過語音溝通解除所有機關模組。</p>
+      </div>
+      <div class="play-link">進入遊戲 →</div>
+    </a>
+
+    <!-- 3. 海戰棋 -->
+    <a href="./battleship.html" class="card" data-category="versus">
+      <div>
+        <div class="card-top">
+          <span class="icon">🚢</span>
+          <span class="tag">策略對戰</span>
+        </div>
+        <h2>海戰棋 Battleship</h2>
+        <p>部署艦隊陣型，支援經典模式、連擊模式與齊射規則，精準鎖定並擊沉對手戰艦。</p>
+      </div>
+      <div class="play-link">進入遊戲 →</div>
+    </a>
+
+    <!-- 4. 1A2B -->
+    <a href="./1a2b.html" class="card" data-category="versus">
+      <div>
+        <div class="card-top">
+          <span class="icon">🔢</span>
+          <span class="tag">邏輯推理</span>
+        </div>
+        <h2>1A2B 猜數字</h2>
+        <p>內建 4×10 數位筆記矩陣與快速刪去法，先一步推敲出對方 4 位數密碼者獲勝。</p>
+      </div>
+      <div class="play-link">進入遊戲 →</div>
+    </a>
+
+    <!-- 5. 賓果 -->
+    <a href="./bingo.html" class="card" data-category="versus">
+      <div>
+        <div class="card-top">
+          <span class="icon">🎯</span>
+          <span class="tag">休閒連線</span>
+        </div>
+        <h2>賓果連線 Bingo</h2>
+        <p>支援 5×5、7×7 與 9×9 三種盤面規格，隨機決定先後手，率先達成指定連線數獲勝。</p>
+      </div>
+      <div class="play-link">進入遊戲 →</div>
+    </a>
+
+    <!-- 6. 暗棋 -->
+    <a href="./dark-chess.html" class="card" data-category="versus">
+      <div>
+        <div class="card-top">
+          <span class="icon">♟️</span>
+          <span class="tag">經典棋類</span>
+        </div>
+        <h2>台灣暗棋</h2>
+        <p>經典半盤翻棋對弈，即時同步雙方翻子與吃子狀態，隨時開局來一場腦力博弈。</p>
+      </div>
+      <div class="play-link">進入遊戲 →</div>
+    </a>
+  </main>
+
+  <footer>
+    Powered by Firebase Firestore & GitHub Pages
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.card');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.dataset.filter;
+        cards.forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
