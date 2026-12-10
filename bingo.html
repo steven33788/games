@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雙人連線賓果大對決 | Multiplayer Bingo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti for Victory Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 50%, #fae8ff 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .number-font {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
+
+        /* Custom Card Shadows & Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.08), 0 8px 10px -6px rgba(79, 70, 229, 0.04);
+        }
+
+        /* Explicit Dynamic NxN Bingo Grid & Cell Styles (Immune to Tailwind Preflight/JIT overrides) */
+        .bingo-grid {
+            display: grid !important;
+            grid-template-columns: repeat(var(--grid-size, 5), minmax(0, 1fr)) !important;
+            gap: var(--grid-gap, 10px) !important;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 480px) {
+            .bingo-grid {
+                gap: var(--grid-gap-mobile, 6px) !important;
+            }
+        }
+
+        .bingo-cell {
+            position: relative !important;
+            aspect-ratio: 1 / 1 !important;
+            border-radius: var(--cell-radius, 14px) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: var(--cell-font, clamp(1.25rem, 3vw, 1.65rem)) !important;
+            font-weight: 800 !important;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+            user-select: none;
+            overflow: hidden;
+            padding: 0 !important;
+        }
+
+        .bingo-cell:active:not(:disabled) {
+            transform: scale(0.93) !important;
+        }
+
+        /* Setup Mode Cells */
+        .bingo-cell.setup-empty {
+            background-color: #f8fafc !important;
+            border: 2px dashed #cbd5e1 !important;
+            color: #94a3b8 !important;
+            cursor: pointer !important;
+        }
+
+        .bingo-cell.setup-empty:hover {
+            border-color: #6366f1 !important;
+            background-color: #eef2ff !important;
+            color: #6366f1 !important;
+        }
+
+        .bingo-cell.setup-filled {
+            background-color: #ffffff !important;
+            border: 2px solid #cbd5e1 !important;
+            color: #1e293b !important;
+            box-shadow: 0 3px 0 #cbd5e1 !important;
+            cursor: pointer !important;
+        }
+
+        .bingo-cell.setup-filled:hover {
+            border-color: #6366f1 !important;
+            transform: translateY(-2px) !important;
+        }
+
+        .bingo-cell.setup-swap {
+            background-color: #fef3c7 !important;
+            border: 2.5px solid #f59e0b !important;
+            color: #b45309 !important;
+            transform: scale(1.05) !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35) !important;
+        }
+
+        /* Unmarked Cell during Gameplay */
+        .bingo-cell.unmarked {
+            background-color: #ffffff !important;
+            color: #1e293b !important;
+            border: 2px solid #cbd5e1 !important;
+            box-shadow: 0 3px 0 #cbd5e1 !important;
+        }
+
+        /* Selectable Hover Effect when it's Player's Turn */
+        .bingo-cell.unmarked.selectable {
+            border-color: #818cf8 !important;
+            box-shadow: 0 3px 0 #818cf8 !important;
+            cursor: pointer !important;
+        }
+
+        .bingo-cell.unmarked.selectable:hover {
+            background-color: #eef2ff !important;
+            border-color: #4f46e5 !important;
+            color: #3730a3 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 5px 0 #4f46e5 !important;
+        }
+
+        /* Marked / Circled Cell ("圈起來" Visual Stamp) */
+        .bingo-cell.marked {
+            background-color: #eef2ff !important;
+            border: 2.5px solid #4f46e5 !important;
+            color: #312e81 !important;
+            box-shadow: inset 0 2px 4px rgba(79, 70, 229, 0.12) !important;
+            cursor: default !important;
+        }
+
+        /* Prominent Circle Ring around Marked Numbers */
+        .circle-stamp {
+            position: absolute;
+            width: 76%;
+            height: 76%;
+            border-radius: 9999px;
+            border: var(--stamp-border, 3.5px) solid #ef4444;
+            pointer-events: none;
+            box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.15);
+            animation: circlePop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Latest Called Cell Highlight */
+        .bingo-cell.latest {
+            background-color: #fef3c7 !important;
+            border: 2.5px solid #f59e0b !important;
+            color: #92400e !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35) !important;
+            z-index: 5;
+        }
+
+        .bingo-cell.latest .circle-stamp {
+            border-color: #dc2626;
+            border-width: var(--stamp-border-thick, 4px);
+        }
+
+        /* Latest Called Cell Highlight */
+        .bingo-cell.latest {
+            background-color: #fef3c7 !important;
+            border: 2.5px solid #f59e0b !important;
+            color: #92400e !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35) !important;
+            z-index: 5;
+        }
+
+        .bingo-cell.latest .circle-stamp {
+            border-color: #dc2626;
+            border-width: 4px;
+        }
+
+        /* Winning Line Cell */
+        .bingo-cell.winning {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;
+            border: 2.5px solid #b45309 !important;
+            color: #78350f !important;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45) !important;
+            animation: pulseGlow 2s infinite;
+        }
+
+        .bingo-cell.winning .circle-stamp {
+            border-color: #b91c1c;
+            border-width: 3.5px;
+        }
+
+        /* In-Cell Badges (Pinned strictly inside each cell) */
+        .cell-badge-check {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: var(--badge-size, 16px);
+            height: var(--badge-size, 16px);
+            border-radius: 9999px;
+            background-color: #10b981;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--badge-font, 10px);
+            font-weight: 900;
+            line-height: 1;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+        }
+
+        .cell-badge-latest {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            padding: 1px 4px;
+            border-radius: 5px;
+            background-color: #f59e0b;
+            color: #ffffff;
+            font-size: var(--latest-font, 9px);
+            font-weight: 900;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+        }
+
+        .cell-badge-star {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: var(--badge-font, 11px);
+            color: #92400e;
+            pointer-events: none;
+        }
+
+        @keyframes circlePop {
+            0% { transform: scale(1.45); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.08); }
+        }
+
+        .bingo-cell:active:not(:disabled) {
+            transform: scale(0.92);
+        }
+
+        /* Unmarked cell during active play */
+        .cell-unmarked {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #cbd5e1;
+            box-shadow: 0 3px 6px -1px rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+        }
+
+        /* Glowing pulse hint on remaining selectable numbers when it is player's turn */
+        .cell-selectable-turn {
+            border-color: #818cf8;
+            box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.16);
+            cursor: pointer;
+        }
+
+        .cell-selectable-turn:hover {
+            background: #eef2ff;
+            border-color: #4f46e5;
+            color: #3730a3;
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 8px 16px -3px rgba(79, 70, 229, 0.25);
+        }
+
+        /* Distinct stamped/checked state for marked numbers */
+        .cell-marked {
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            color: #ffffff;
+            border-color: #312e81;
+            transform: scale(0.96);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        .cell-line-completed {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+            color: #ffffff !important;
+            border-color: #b45309 !important;
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.55) !important;
+            animation: pulseGlow 2s infinite;
+        }
+
+        .cell-last-called {
+            box-shadow: 0 0 0 3px #fbbf24, 0 0 0 6px rgba(251, 191, 36, 0.35), 0 10px 15px -3px rgba(245, 158, 11, 0.4) !important;
+            z-index: 10;
+        }
+
+        .cell-selected-swap {
+            background-color: #fef3c7 !important;
+            border-color: #f59e0b !important;
+            color: #b45309 !important;
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.4);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.12); }
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom Scrollbar for History */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between p-3 sm:p-6">
+
+    <!-- Top Header -->
+    <header class="w-full max-w-4xl flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-indigo-500/30">
+                B
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">雙人連線賓果</h1>
+                <p id="header-subtitle" class="text-xs text-slate-500 font-medium mt-0.5">即時策略對決 • 支援 5×5 / 7×7 / 9×9</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Sound Toggle -->
+            <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/80 hover:bg-white text-slate-600 shadow-sm border border-slate-200/60 transition" title="切換音效">
+                <svg id="icon-sound-on" class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                <svg id="icon-sound-off" class="w-5 h-5 text-slate-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
+            </button>
+            <!-- Leave Room Button (Visible when in room) -->
+            <button id="btn-leave-room" onclick="confirmLeaveRoom()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-bold border border-rose-200/60 transition">
+                離開房間
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-4xl flex-1 flex flex-col items-center justify-center my-auto">
+
+        <!-- Loading State -->
+        <div id="view-loading" class="glass-card rounded-3xl p-8 text-center max-w-sm w-full animate-pop-in">
+            <div class="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="text-slate-700 font-bold text-lg">正在連線至遊戲伺服器...</p>
+            <p class="text-slate-400 text-sm mt-1">請稍候片刻</p>
+        </div>
+
+        <!-- VIEW 1: LOBBY (大廳) -->
+        <div id="view-lobby" class="hidden glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full animate-pop-in">
+            <div class="text-center mb-6">
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold mb-2">線上雙人對戰</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">準備好連線了嗎？</h2>
+                <p id="lobby-rule-desc" class="text-slate-500 text-sm mt-1">率先連成 <span class="text-indigo-600 font-bold">5 條線</span> 的玩家獲勝！雙方就緒後隨機抽籤先手</p>
+            </div>
+
+            <!-- Nickname Input -->
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">你的玩家暱稱</label>
+                <div class="relative">
+                    <input type="text" id="input-nickname" maxlength="12" placeholder="輸入暱稱 (例如：賓果王)"
+                        class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none font-bold text-slate-800 transition">
+                    <button onclick="randomNickname()" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-600 text-xs font-bold transition" title="隨機暱稱">
+                        🎲 隨機
+                    </button>
+                </div>
+            </div>
+
+            <!-- Board Size Selector (5x5 / 7x7 / 9x9) -->
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">選擇棋盤大小 (開房設定)</label>
+                    <span id="size-target-hint" class="text-xs font-bold text-indigo-600">1～25 號 • 目標 5 條線</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5" id="size-selector-group">
+                    <button type="button" onclick="selectLobbyBoardSize(5)" id="btn-size-5"
+                        class="size-option-btn py-2.5 px-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-black transition flex flex-col items-center justify-center shadow-sm">
+                        <span class="text-base number-font">5×5</span>
+                        <span class="text-[11px] font-bold opacity-80">經典 5 線</span>
+                    </button>
+                    <button type="button" onclick="selectLobbyBoardSize(7)" id="btn-size-7"
+                        class="size-option-btn py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white text-slate-600 font-black transition flex flex-col items-center justify-center">
+                        <span class="text-base number-font">7×7</span>
+                        <span class="text-[11px] font-bold opacity-80">進階 7 線</span>
+                    </button>
+                    <button type="button" onclick="selectLobbyBoardSize(9)" id="btn-size-9"
+                        class="size-option-btn py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white text-slate-600 font-black transition flex flex-col items-center justify-center">
+                        <span class="text-base number-font">9×9</span>
+                        <span class="text-[11px] font-bold opacity-80">史詩 9 線</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Create Room Section -->
+            <div class="space-y-4">
+                <button onclick="createRoom()" id="btn-create-room"
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-lg shadow-lg shadow-indigo-500/30 transform transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                    建立新房間
+                </button>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-4 text-slate-400 text-xs font-bold">或輸入房號加入</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <!-- Join Room Section -->
+                <div class="flex gap-2">
+                    <input type="text" id="input-room-code" maxlength="6" placeholder="輸入 5 碼房號"
+                        class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none font-black text-center uppercase tracking-widest text-slate-800 number-font text-lg transition">
+                    <button onclick="joinRoom()" id="btn-join-room"
+                        class="px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold shadow-md transform transition active:scale-[0.98] whitespace-nowrap">
+                        加入房間
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: WAITING FOR OPPONENT (等待對手加入) -->
+        <div id="view-waiting" class="hidden glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full text-center animate-pop-in">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 relative">
+                <svg class="w-8 h-8 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </div>
+            <h2 class="text-2xl font-black text-slate-900">等待對手加入中...</h2>
+            <p id="waiting-size-badge" class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-black mt-2">5×5 規格 • 1～25 號 • 目標 5 條線</p>
+            <p class="text-slate-500 text-sm mt-2 mb-6">請將下方房間代碼分享給你的朋友</p>
+
+            <!-- Room Code Display & Copy -->
+            <div class="bg-slate-100/90 border-2 border-dashed border-indigo-300 rounded-2xl p-4 mb-6">
+                <span class="text-xs font-bold text-slate-400 block mb-1">房間代碼</span>
+                <div class="flex items-center justify-center gap-3">
+                    <span id="display-room-code" class="text-4xl font-black tracking-widest text-indigo-600 number-font select-all">-----</span>
+                    <button onclick="copyRoomCode()" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-md transition active:scale-95 flex items-center gap-1.5 text-xs font-bold">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        複製
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-center gap-2 text-xs text-slate-400 font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                即時連線已就緒，對手進入後將自動開始排列賓果盤
+            </div>
+        </div>
+
+        <!-- VIEW 3: GAME ARENA (排列盤面 & 雙人對戰) -->
+        <div id="view-game" class="hidden w-full max-w-4xl animate-pop-in">
+            
+            <!-- Room & Players Status Bar -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                <!-- My Card -->
+                <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between border-l-4 border-l-indigo-600">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 font-black flex items-center justify-center shrink-0">
+                            我
+                        </div>
+                        <div class="truncate">
+                            <div class="flex items-center gap-1.5">
+                                <span id="my-name-display" class="font-bold text-slate-900 truncate">玩家 1</span>
+                                <span id="my-ready-badge" class="hidden px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-black">已準備</span>
+                            </div>
+                            <p id="my-lines-text" class="text-xs font-bold text-indigo-600 mt-0.5">連線數: 0 / 5</p>
+                        </div>
+                    </div>
+                    <!-- Dynamic Target Progress Pills -->
+                    <div id="my-bingo-letters" class="flex flex-wrap justify-end gap-1 max-w-[115px] shrink-0"></div>
+                </div>
+
+                <!-- Center Status / Room Info -->
+                <div class="glass-card rounded-2xl p-3 flex flex-col items-center justify-center text-center">
+                    <div class="flex items-center flex-wrap justify-center gap-1.5 text-xs font-bold text-slate-400 mb-1">
+                        <span id="game-size-tag" class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-black number-font">5×5</span>
+                        <span>房號: <strong id="game-room-code" class="text-slate-700 number-font">-----</strong></span>
+                        <button onclick="copyRoomCode()" class="text-indigo-600 hover:underline">複製</button>
+                    </div>
+                    <div id="turn-banner" class="w-full py-1.5 px-3 rounded-xl bg-indigo-600 text-white font-black text-sm shadow-sm transition-all">
+                        排列你的賓果盤
+                    </div>
+                </div>
+
+                <!-- Opponent Card -->
+                <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between border-r-4 border-r-rose-500">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 font-black flex items-center justify-center shrink-0">
+                            敵
+                        </div>
+                        <div class="truncate">
+                            <div class="flex items-center gap-1.5">
+                                <span id="opp-name-display" class="font-bold text-slate-900 truncate">對手</span>
+                                <span id="opp-ready-badge" class="hidden px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-black">已準備</span>
+                            </div>
+                            <p id="opp-lines-text" class="text-xs font-bold text-rose-600 mt-0.5">連線數: 0 / 5</p>
+                        </div>
+                    </div>
+                    <!-- Dynamic Target Progress Pills for Opponent -->
+                    <div id="opp-bingo-letters" class="flex flex-wrap justify-end gap-1 max-w-[115px] shrink-0"></div>
+                </div>
+            </div>
+
+            <!-- Random First-Turn Reveal Banner (Shown once game starts) -->
+            <div id="coin-toss-banner" class="hidden mb-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 text-white px-4 py-2.5 shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 text-xs sm:text-sm font-black animate-pop-in">
+                <span>🎲</span>
+                <span id="coin-toss-text">系統隨機抽籤結果：由【房主】先攻！</span>
+            </div>
+
+            <!-- Main Play Area: Board + Controls/History -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                
+                <!-- Left/Center: 5x5 Bingo Grid -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-6">
+                    <!-- Setup Instructions (Only visible during setup) -->
+                    <div id="setup-instructions" class="mb-3 bg-indigo-50/80 border border-indigo-100 rounded-2xl p-3 text-xs sm:text-sm text-indigo-900 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="font-bold">💡 擺盤提示：</span>
+                            <span id="setup-hint-text">點擊空格依序填入數字，或點擊兩個數字交換位置。</span>
+                        </div>
+                        <span id="next-num-badge" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-black number-font shrink-0">下一個: 1</span>
+                    </div>
+
+                    <!-- Play Mode Legend & Live Remaining Counter (Visible during playing/finished) -->
+                    <div id="play-board-legend" class="hidden mb-3 bg-slate-50/90 border border-slate-200/80 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-3">
+                            <span class="inline-flex items-center gap-1.5 font-bold text-slate-700">
+                                <span class="w-4 h-4 rounded bg-white border-2 border-slate-300 inline-block"></span>
+                                未選號碼
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 font-bold text-indigo-700">
+                                <span class="w-4 h-4 rounded bg-indigo-50 border-2 border-indigo-600 inline-flex items-center justify-center">
+                                    <span class="w-2.5 h-2.5 rounded-full border-2 border-red-500"></span>
+                                </span>
+                                已圈選
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 font-bold text-amber-700">
+                                <span class="w-4 h-4 rounded bg-amber-400 border border-amber-600 inline-block"></span>
+                                連成線
+                            </span>
+                        </div>
+                        <span id="board-remaining-badge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-black number-font">
+                            剩餘 25 個未選
+                        </span>
+                    </div>
+
+                    <!-- 5x5 Grid Container -->
+                    <div id="bingo-grid" class="bingo-grid">
+                        <!-- 25 cells generated by JS -->
+                    </div>
+
+                    <!-- Setup Action Buttons -->
+                    <div id="setup-controls" class="mt-5 grid grid-cols-3 gap-2 sm:gap-3 max-w-md mx-auto">
+                        <button onclick="clearBoard()" id="btn-clear-board"
+                            class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition active:scale-95">
+                            清空重填
+                        </button>
+                        <button onclick="randomizeBoard()" id="btn-random-board"
+                            class="py-3 px-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition active:scale-95 flex items-center justify-center gap-1">
+                            <span>🎲</span> 隨機排列
+                        </button>
+                        <button onclick="toggleReady()" id="btn-ready"
+                            class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition active:scale-95">
+                            準備完成 ✓
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Game Log & Called Numbers History -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+                    <!-- Latest Called Number Spotlight -->
+                    <div class="bg-slate-900 rounded-2xl p-4 text-white flex items-center justify-between shadow-lg">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 block">最新喊出號碼</span>
+                            <span id="last-called-by" class="text-xs text-amber-300 font-medium mt-0.5 block">等待遊戲開始...</span>
+                        </div>
+                        <div id="last-called-number" class="w-14 h-14 rounded-2xl bg-slate-800 border-2 border-amber-400/50 flex items-center justify-center text-2xl font-black text-amber-400 number-font shadow-inner">
+                            --
+                        </div>
+                    </div>
+
+                    <!-- 1-N Number Tracker -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+                            <span class="text-xs font-bold text-slate-700">
+                                已劃記 <span id="called-count" class="text-indigo-600 font-black number-font">0</span> / <span id="total-count-label" class="number-font">25</span>（剩餘 <span id="remaining-count" class="text-emerald-600 font-black number-font">25</span> 個未選）
+                            </span>
+                            <span id="tracker-action-hint" class="text-[11px] font-bold text-indigo-600">輪到你時也可直接點此選號</span>
+                        </div>
+                        <div id="tracker-grid" class="grid grid-cols-5 gap-1.5 bg-slate-100/90 p-2.5 rounded-2xl border border-slate-200/70 max-h-64 overflow-y-auto">
+                            <!-- 1-N mini badges generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Call Log -->
+                    <div>
+                        <span class="text-xs font-bold text-slate-500 block mb-2">對戰紀錄</span>
+                        <div id="call-history-list" class="h-28 overflow-y-auto bg-slate-50 rounded-2xl p-3 border border-slate-200/60 space-y-1.5 text-xs">
+                            <div class="text-slate-400 text-center py-6">等待雙方準備完成後開始對戰...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer-rule-text" class="w-full max-w-4xl text-center mt-6 text-xs text-slate-400 font-medium">
+        雙人即時連線賓果 • 支援 5×5 / 7×7 / 9×9 • 雙方準備完成後隨機抽籤決定先手
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-in text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <h3 class="text-lg font-black text-slate-900" id="confirm-title">確定要離開房間嗎？</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-6" id="confirm-desc">離開後將中斷目前的對戰連線。</p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">取消</button>
+                <button id="confirm-yes-btn" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-md transition">確定離開</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over & Board Reveal Modal -->
+    <div id="modal-gameover" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl animate-pop-in my-auto">
+            <div class="text-center">
+                <div id="gameover-icon" class="w-20 h-20 rounded-3xl bg-amber-100 text-amber-500 flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner">
+                    🏆
+                </div>
+                <h2 id="gameover-title" class="text-3xl font-black text-slate-900">恭喜獲勝！</h2>
+                <p id="gameover-subtitle" class="text-slate-500 text-sm mt-1">你率先達成了 5 條賓果連線！</p>
+            </div>
+
+            <!-- Final Score Summary -->
+            <div class="grid grid-cols-2 gap-3 my-5">
+                <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-100 text-center">
+                    <span id="end-my-name" class="text-xs font-bold text-indigo-600 block truncate">你</span>
+                    <span id="end-my-lines" class="text-lg font-black text-slate-900 number-font">0 / 5 條線</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-rose-50 border border-rose-100 text-center">
+                    <span id="end-opp-name" class="text-xs font-bold text-rose-600 block truncate">對手</span>
+                    <span id="end-opp-lines" class="text-lg font-black text-slate-900 number-font">0 / 5 條線</span>
+                </div>
+            </div>
+
+            <!-- Opponent Board Reveal Toggle -->
+            <div class="mb-6">
+                <button onclick="toggleOpponentBoardReveal()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span id="reveal-btn-text">查看對手的賓果盤排列</span>
+                </button>
+                <div id="opponent-board-reveal" class="hidden mt-3 p-3 bg-slate-100 rounded-2xl">
+                    <p id="opp-reveal-title" class="text-xs font-bold text-slate-500 text-center mb-2">對手的賓果盤排列</p>
+                    <div id="opp-reveal-grid" class="grid grid-cols-5 gap-1 max-w-[300px] mx-auto"></div>
+                </div>
+            </div>
+
+            <!-- Rematch & Leave Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="leaveRoom()" class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                    返回大廳
+                </button>
+                <button onclick="requestRematch()" id="btn-rematch" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-base shadow-lg shadow-indigo-500/30 transition active:scale-95">
+                    再玩一局 🔄
+                </button>
+            </div>
+            <p id="rematch-status-text" class="text-center text-xs text-indigo-600 font-bold mt-2.5 hidden"></p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. Firebase Initialization & Auth
+        // (支援 GitHub Pages 獨立部署與 Gemini Canvas 雙環境)
+        // ==========================================
+
+        // 【GitHub Pages 獨立部署設定區】
+        // 若要上傳至 GitHub Pages，請將下方 apiKey 等欄位替換為你自己的 Firebase 專案設定；
+        // 若維持 "YOUR_API_KEY"，則會自動使用 Gemini Canvas 內建的測試伺服器。
+        const STANDALONE_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCE-05nCr0JTgFo-3J-7dvs3s_8HuIX4fc",
+            authDomain: "games-77f1c.firebaseapp.com",
+            projectId: "games-77f1c",
+            storageBucket: "games-77f1c.firebasestorage.app",
+            messagingSenderId: "135129495241",
+            appId: "1:135129495241:web:07af09e2460146d0b0ff18",
+            measurementId: "G-P3MFS84JF3"
+        };
+        const STANDALONE_APP_ID = "bingo-multiplayer-github-v1";
+
+        const isStandaloneConfigured = STANDALONE_FIREBASE_CONFIG.apiKey && STANDALONE_FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";
+        const appId = isStandaloneConfigured
+            ? STANDALONE_APP_ID
+            : (typeof __app_id !== 'undefined' ? __app_id : STANDALONE_APP_ID);
+        const firebaseConfig = isStandaloneConfigured
+            ? STANDALONE_FIREBASE_CONFIG
+            : (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
+
+        let app, db, auth;
+        let currentUser = null;
+
+        // Game State Variables
+        let selectedLobbySize = 5; // 5, 7, or 9
+        let currentBoardSize = 5;  // Active room board dimension N (NxN)
+        let currentRoomCode = null;
+        let roomUnsubscribe = null;
+        let roomData = null;
+        let playerRole = null; // 'host' or 'guest'
+
+        // Local Board State (N*N elements, 0 means empty)
+        let myBoard = Array(25).fill(0);
+        let selectedSwapIndex = null;
+        let lastCelebratedLines = 0;
+        let lastAnnouncedGameStartId = null;
+        let soundEnabled = true;
+
+        // Cache generated winning line combinations per board size
+        const WIN_LINES_CACHE = {};
+        function getWinLines(size) {
+            if (WIN_LINES_CACHE[size]) return WIN_LINES_CACHE[size];
+            const lines = [];
+            // Rows & Columns
+            for (let r = 0; r < size; r++) {
+                const row = [];
+                const col = [];
+                for (let c = 0; c < size; c++) {
+                    row.push(r * size + c);
+                    col.push(c * size + r);
+                }
+                lines.push(row, col);
+            }
+            // Two Main Diagonals
+            const diag1 = [];
+            const diag2 = [];
+            for (let i = 0; i < size; i++) {
+                diag1.push(i * size + i);
+                diag2.push(i * size + (size - 1 - i));
+            }
+            lines.push(diag1, diag2);
+            WIN_LINES_CACHE[size] = lines;
+            return lines;
+        }
+
+        function getTargetLines(size) {
+            return size; // 5x5 -> 5 lines, 7x7 -> 7 lines, 9x9 -> 9 lines
+        }
+
+        function applyBoardDimensionStyles(size) {
+            const grid = document.getElementById('bingo-grid');
+            if (!grid) return;
+
+            grid.style.setProperty('--grid-size', size);
+            if (size === 5) {
+                grid.style.setProperty('--grid-gap', '10px');
+                grid.style.setProperty('--grid-gap-mobile', '6px');
+                grid.style.setProperty('--cell-radius', '14px');
+                grid.style.setProperty('--cell-font', 'clamp(1.2rem, 3vw, 1.65rem)');
+                grid.style.setProperty('--stamp-border', '3.5px');
+                grid.style.setProperty('--stamp-border-thick', '4px');
+                grid.style.setProperty('--badge-size', '16px');
+                grid.style.setProperty('--badge-font', '10px');
+                grid.style.setProperty('--latest-font', '9px');
+            } else if (size === 7) {
+                grid.style.setProperty('--grid-gap', '7px');
+                grid.style.setProperty('--grid-gap-mobile', '4px');
+                grid.style.setProperty('--cell-radius', '11px');
+                grid.style.setProperty('--cell-font', 'clamp(0.95rem, 2.3vw, 1.25rem)');
+                grid.style.setProperty('--stamp-border', '3px');
+                grid.style.setProperty('--stamp-border-thick', '3.5px');
+                grid.style.setProperty('--badge-size', '13px');
+                grid.style.setProperty('--badge-font', '8px');
+                grid.style.setProperty('--latest-font', '8px');
+            } else {
+                // 9x9
+                grid.style.setProperty('--grid-gap', '5px');
+                grid.style.setProperty('--grid-gap-mobile', '3px');
+                grid.style.setProperty('--cell-radius', '8px');
+                grid.style.setProperty('--cell-font', 'clamp(0.75rem, 1.85vw, 1.02rem)');
+                grid.style.setProperty('--stamp-border', '2.5px');
+                grid.style.setProperty('--stamp-border-thick', '3px');
+                grid.style.setProperty('--badge-size', '11px');
+                grid.style.setProperty('--badge-font', '7px');
+                grid.style.setProperty('--latest-font', '7px');
+            }
+        }
+
+        window.toggleSound = () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+            showToast(soundEnabled ? "音效已開啟" : "音效已靜音");
+        };
+
+        // ==========================================
+        // 2. Sound Effects (Tone.js) & UI Helpers
+        // ==========================================
+        let synth = null;
+        function playTone(note, duration = "16n", delay = 0) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+                    }).toDestination();
+                    synth.volume.value = -10;
+                }
+                synth.triggerAttackRelease(note, duration, Tone.now() + delay);
+            } catch (e) {
+                // Ignore audio context errors before user interaction
+            }
+        }
+
+        function switchView(viewId) {
+            ['view-loading', 'view-lobby', 'view-waiting', 'view-game'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', id !== viewId);
+            });
+            const leaveBtn = document.getElementById('btn-leave-room');
+            if (leaveBtn) {
+                leaveBtn.classList.toggle('hidden', viewId === 'view-loading' || viewId === 'view-lobby');
+            }
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgClass = type === "error"
+                ? "bg-rose-600 text-white"
+                : (type === "success" ? "bg-emerald-600 text-white" : "bg-slate-900/90 text-white");
+            toast.className = `${bgClass} px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md animate-pop-in text-center max-w-xs sm:max-w-md`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
+        }
+
+        window.randomNickname = () => {
+            const adjs = ["神準", "幸運", "無敵", "閃電", "連勝", "神秘", "快樂", "超強"];
+            const nouns = ["賓果王", "企鵝", "小狐狸", "戰神", "選手", "熊貓", "大師", "玩家"];
+            const name = adjs[Math.floor(Math.random() * adjs.length)] + nouns[Math.floor(Math.random() * nouns.length)];
+            const input = document.getElementById('input-nickname');
+            if (input) input.value = name;
+        };
+
+        // ==========================================
+        // 3. Startup & Authentication Flow
+        // ==========================================
+        async function initApp() {
+            randomNickname();
+            selectLobbyBoardSize(5);
+            renderTrackerGrid(5);
+
+            if (!firebaseConfig) {
+                showToast("找不到 Firebase 設定，請在程式碼頂部填入 STANDALONE_FIREBASE_CONFIG。", "error");
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // RULE 3: Authenticate FIRST before any Firestore operations
+                if (!isStandaloneConfigured && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                switchView('view-lobby');
+            } catch (error) {
+                console.error("Auth error:", error);
+                showToast("連線失敗，請檢查 Firebase 設定或重新整理頁面。", "error");
+            }
+        }
+
+        window.selectLobbyBoardSize = (size) => {
+            selectedLobbySize = size;
+            const total = size * size;
+            const target = getTargetLines(size);
+
+            [5, 7, 9].forEach(s => {
+                const btn = document.getElementById(`btn-size-${s}`);
+                if (!btn) return;
+                if (s === size) {
+                    btn.className = "size-option-btn py-2.5 px-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-black transition flex flex-col items-center justify-center shadow-sm scale-[1.02]";
+                } else {
+                    btn.className = "size-option-btn py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white text-slate-600 font-black transition flex flex-col items-center justify-center";
+                }
+            });
+
+            document.getElementById('size-target-hint').textContent = `1～${total} 號 • 目標 ${target} 條線`;
+            document.getElementById('lobby-rule-desc').innerHTML = `率先連成 <span class="text-indigo-600 font-bold">${target} 條線</span> 的玩家獲勝！雙方就緒後隨機抽籤先手`;
+            playTone("E5", "32n");
+        };
+
+        function generateRoomCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Exclude ambiguous I, O, 0, 1
+            let code = "";
+            for (let i = 0; i < 5; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        window.copyRoomCode = () => {
+            if (!currentRoomCode) return;
+            const tempInput = document.createElement("input");
+            tempInput.value = currentRoomCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            playTone("C6", "32n");
+            showToast(`已複製房號：${currentRoomCode}`, "success");
+        };
+
+        // ==========================================
+        // 5. Room Creation & Joining (Firestore)
+        // ==========================================
+        function getRoomDocRef(code) {
+            // RULE 1: Strict public data path
+            return doc(db, 'artifacts', appId, 'public', 'data', 'bingo_rooms', code);
+        }
+
+        window.createRoom = async () => {
+            if (!currentUser) return;
+            const nickname = document.getElementById('input-nickname').value.trim() || "玩家 1";
+            const btn = document.getElementById('btn-create-room');
+            btn.disabled = true;
+
+            try {
+                let code = generateRoomCode();
+                let roomRef = getRoomDocRef(code);
+                let snap = await getDoc(roomRef);
+                // Initialize default random board for selected size
+                currentBoardSize = selectedLobbySize;
+                myBoard = createShuffledNumbers(currentBoardSize);
+
+                const initialRoomData = {
+                    roomCode: code,
+                    boardSize: currentBoardSize,
+                    status: 'waiting', // waiting | setup | playing | finished
+                    host: {
+                        uid: currentUser.uid,
+                        name: nickname,
+                        board: myBoard,
+                        ready: false,
+                        lines: 0,
+                        rematch: false
+                    },
+                    guest: null,
+                    turn: 'host',
+                    firstTurn: null,
+                    roundNumber: 1,
+                    calledNumbers: [],
+                    lastCalledBy: null,
+                    winner: null,
+                    createdAt: Date.now()
+                };
+
+                await setDoc(roomRef, initialRoomData);
+                currentRoomCode = code;
+                playerRole = 'host';
+                lastCelebratedLines = 0;
+                lastAnnouncedGameStartId = null;
+
+                playTone("E5", "16n");
+                subscribeToRoom(code);
+            } catch (error) {
+                console.error("Create room error:", error);
+                showToast("建立房間失敗，請稍後再試。", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.joinRoom = async () => {
+            if (!currentUser) return;
+            const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (code.length < 4) {
+                showToast("請輸入有效的房間代碼！", "error");
+                return;
+            }
+
+            const nickname = document.getElementById('input-nickname').value.trim() || "玩家 2";
+            const btn = document.getElementById('btn-join-room');
+            btn.disabled = true;
+
+            try {
+                const roomRef = getRoomDocRef(code);
+                const snap = await getDoc(roomRef);
+
+                if (!snap.exists()) {
+                    showToast("找不到此房間，請確認房號是否正確。", "error");
+                    btn.disabled = false;
+                    return;
+                }
+
+                const data = snap.data();
+                const roomSize = data.boardSize || 5;
+                currentBoardSize = roomSize;
+
+                // Allow rejoining if already part of the room
+                if (data.host && data.host.uid === currentUser.uid) {
+                    currentRoomCode = code;
+                    playerRole = 'host';
+                    myBoard = [...data.host.board];
+                    subscribeToRoom(code);
+                    return;
+                }
+
+                if (data.guest && data.guest.uid !== currentUser.uid) {
+                    showToast("此房間人數已滿！", "error");
+                    btn.disabled = false;
+                    return;
+                }
+
+                myBoard = createShuffledNumbers(roomSize);
+
+                await updateDoc(roomRef, {
+                    status: 'setup',
+                    guest: {
+                        uid: currentUser.uid,
+                        name: nickname,
+                        board: myBoard,
+                        ready: false,
+                        lines: 0,
+                        rematch: false
+                    }
+                });
+
+                currentRoomCode = code;
+                playerRole = 'guest';
+                lastCelebratedLines = 0;
+                lastAnnouncedGameStartId = null;
+
+                playTone("G5", "16n");
+                subscribeToRoom(code);
+            } catch (error) {
+                console.error("Join room error:", error);
+                showToast("加入房間時發生錯誤。", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        function subscribeToRoom(code) {
+            if (roomUnsubscribe) roomUnsubscribe();
+            const roomRef = getRoomDocRef(code);
+
+            roomUnsubscribe = onSnapshot(roomRef, (snap) => {
+                if (!snap.exists()) {
+                    showToast("房間已關閉。", "error");
+                    resetToLobby();
+                    return;
+                }
+
+                const prevStatus = roomData ? roomData.status : null;
+                const prevCalledLen = roomData && roomData.calledNumbers ? roomData.calledNumbers.length : 0;
+                roomData = snap.data();
+
+                if (roomData.status === 'closed' || !roomData.host) {
+                    showToast("房主已離開房間，對戰結束。", "error");
+                    resetToLobby();
+                    return;
+                }
+
+                // Sync board dimension from room
+                const roomSize = roomData.boardSize || 5;
+                if (currentBoardSize !== roomSize) {
+                    currentBoardSize = roomSize;
+                    myBoard = createShuffledNumbers(roomSize);
+                }
+
+                // Sync local board if server has one and we are entering setup/rematch
+                const me = roomData[playerRole];
+                const expectedCells = roomSize * roomSize;
+                if (me && me.board && me.board.length === expectedCells) {
+                    if (roomData.status === 'playing' || roomData.status === 'finished' || me.ready || prevStatus === 'finished') {
+                        myBoard = [...me.board];
+                    }
+                }
+
+                // Sound effect when a new number is called
+                const newCalledLen = roomData.calledNumbers ? roomData.calledNumbers.length : 0;
+                if (newCalledLen > prevCalledLen && roomData.status === 'playing') {
+                    playTone("A5", "16n");
+                }
+
+                // Trigger random first-turn announcement when transitioning into 'playing'
+                const roundId = `${roomData.roundNumber || 1}-${roomData.firstTurn || ''}`;
+                if (roomData.status === 'playing' && roomData.firstTurn && lastAnnouncedGameStartId !== roundId) {
+                    lastAnnouncedGameStartId = roundId;
+                    const starterName = roomData[roomData.firstTurn]?.name || (roomData.firstTurn === 'host' ? '房主' : '挑戰者');
+                    const isMeFirst = roomData.firstTurn === playerRole;
+                    playTone("C5", "16n");
+                    playTone("G5", "16n", 0.09);
+                    playTone("C6", "8n", 0.18);
+                    showToast(
+                        isMeFirst ? `🎲 抽籤結果：由你 (${starterName}) 優先開局！` : `🎲 抽籤結果：由對手 (${starterName}) 優先開局！`,
+                        "success"
+                    );
+                }
+
+                // Check if both players agreed to rematch
+                if (roomData.status === 'finished' && roomData.host?.rematch && roomData.guest?.rematch && playerRole === 'host') {
+                    executeRematchReset();
+                }
+
+                renderGameState();
+            }, (error) => {
+                console.error("Snapshot listener error:", error);
+                showToast("即時連線中斷，請檢查網路。", "error");
+            });
+        }
+
+        // ==========================================
+        // 6. Board Setup Logic (Randomize, Sequential Fill, Swap)
+        // ==========================================
+        function createShuffledNumbers(size = currentBoardSize) {
+            const total = size * size;
+            const arr = Array.from({ length: total }, (_, i) => i + 1);
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        window.randomizeBoard = () => {
+            if (!roomData || roomData.status !== 'setup') return;
+            if (roomData[playerRole]?.ready) {
+                showToast("請先取消「準備完成」再修改盤面！");
+                return;
+            }
+            myBoard = createShuffledNumbers(currentBoardSize);
+            selectedSwapIndex = null;
+            playTone("D5", "32n");
+            playTone("F#5", "32n", 0.05);
+            playTone("A5", "32n", 0.1);
+            renderBingoGrid();
+        };
+
+        window.clearBoard = () => {
+            if (!roomData || roomData.status !== 'setup') return;
+            if (roomData[playerRole]?.ready) {
+                showToast("請先取消「準備完成」再清空盤面！");
+                return;
+            }
+            myBoard = Array(currentBoardSize * currentBoardSize).fill(0);
+            selectedSwapIndex = null;
+            playTone("C4", "32n");
+            renderBingoGrid();
+        };
+
+        function getNextMissingNumber() {
+            const total = currentBoardSize * currentBoardSize;
+            const used = new Set(myBoard.filter(n => n > 0));
+            for (let i = 1; i <= total; i++) {
+                if (!used.has(i)) return i;
+            }
+            return null;
+        }
+
+        function handleSetupCellClick(index) {
+            if (roomData[playerRole]?.ready) {
+                showToast("你已準備完成，點擊「取消準備」即可重新調整！");
+                return;
+            }
+
+            const currentVal = myBoard[index];
+
+            // Case 1: Cell is empty -> Fill with next missing number (1..25)
+            if (currentVal === 0) {
+                const nextNum = getNextMissingNumber();
+                if (nextNum !== null) {
+                    myBoard[index] = nextNum;
+                    selectedSwapIndex = null;
+                    playTone("E5", "32n");
+                    renderBingoGrid();
+                }
+                return;
+            }
+
+            // Case 2: Cell has a number -> Select or Swap two numbers
+            if (selectedSwapIndex === null) {
+                selectedSwapIndex = index;
+                playTone("C5", "32n");
+                renderBingoGrid();
+            } else if (selectedSwapIndex === index) {
+                // Deselect
+                selectedSwapIndex = null;
+                renderBingoGrid();
+            } else {
+                // Swap values
+                const temp = myBoard[selectedSwapIndex];
+                myBoard[selectedSwapIndex] = myBoard[index];
+                myBoard[index] = temp;
+                selectedSwapIndex = null;
+                playTone("G5", "32n");
+                renderBingoGrid();
+            }
+        }
+
+        window.toggleReady = async () => {
+            if (!roomData || roomData.status !== 'setup') return;
+
+            const total = currentBoardSize * currentBoardSize;
+            // Validate all 1-N^2 numbers are filled
+            if (myBoard.includes(0) || myBoard.length !== total) {
+                showToast(`請先將 1 到 ${total} 的數字全部填滿！`, "error");
+                return;
+            }
+
+            const me = roomData[playerRole];
+            const oppRole = playerRole === 'host' ? 'guest' : 'host';
+            const opp = roomData[oppRole];
+
+            const newReadyState = !me.ready;
+            selectedSwapIndex = null;
+
+            const updates = {
+                [`${playerRole}.board`]: myBoard,
+                [`${playerRole}.ready`]: newReadyState
+            };
+
+            // If both players are now ready, randomly pick who goes first and start!
+            if (newReadyState && opp && opp.ready) {
+                const randomStarter = Math.random() < 0.5 ? 'host' : 'guest';
+                updates.status = 'playing';
+                updates.turn = randomStarter;
+                updates.firstTurn = randomStarter;
+                updates.calledNumbers = [];
+                updates.lastCalledBy = null;
+            }
+
+            try {
+                playTone(newReadyState ? "G5" : "D5", "16n");
+                await updateDoc(getRoomDocRef(currentRoomCode), updates);
+            } catch (e) {
+                console.error("Toggle ready error:", e);
+                showToast("更新狀態失敗，請重試。", "error");
+            }
+        };
+
+        // ==========================================
+        // 7. Gameplay Logic (Turn-based Number Calling & Line Counting)
+        // ==========================================
+        function evaluateBoard(board, calledNumbers, size = currentBoardSize) {
+            const calledSet = new Set(calledNumbers);
+            const completedLineIndices = new Set();
+            let lineCount = 0;
+            const winLines = getWinLines(size);
+
+            winLines.forEach(line => {
+                const isComplete = line.every(idx => calledSet.has(board[idx]));
+                if (isComplete) {
+                    lineCount++;
+                    line.forEach(idx => completedLineIndices.add(idx));
+                }
+            });
+
+            return { lineCount, completedLineIndices };
+        }
+
+        async function handlePlayCellClick(index) {
+            if (!roomData || roomData.status !== 'playing') return;
+            const chosenNumber = myBoard[index];
+            await callSpecificNumber(chosenNumber);
+        }
+
+        async function callSpecificNumber(chosenNumber) {
+            if (!roomData || roomData.status !== 'playing') return;
+
+            if (roomData.turn !== playerRole) {
+                showToast("現在是對手的回合，請稍候！");
+                return;
+            }
+
+            const calledNumbers = roomData.calledNumbers || [];
+
+            if (calledNumbers.includes(chosenNumber)) {
+                showToast("這個號碼已經被喊過囉！");
+                return;
+            }
+
+            const newCalledNumbers = [...calledNumbers, chosenNumber];
+            const size = roomData.boardSize || 5;
+            const targetLines = getTargetLines(size);
+            const hostEval = evaluateBoard(roomData.host.board, newCalledNumbers, size);
+            const guestEval = evaluateBoard(roomData.guest.board, newCalledNumbers, size);
+
+            const nextTurn = playerRole === 'host' ? 'guest' : 'host';
+
+            const updates = {
+                calledNumbers: newCalledNumbers,
+                lastCalledBy: playerRole,
+                turn: nextTurn,
+                'host.lines': hostEval.lineCount,
+                'guest.lines': guestEval.lineCount
+            };
+
+            // Check Win Condition: First to reach target lines (5, 7, or 9) wins!
+            if (hostEval.lineCount >= targetLines || guestEval.lineCount >= targetLines) {
+                updates.status = 'finished';
+                if (hostEval.lineCount >= targetLines && guestEval.lineCount >= targetLines) {
+                    updates.winner = 'tie';
+                } else if (hostEval.lineCount >= targetLines) {
+                    updates.winner = 'host';
+                } else {
+                    updates.winner = 'guest';
+                }
+            }
+
+            try {
+                await updateDoc(getRoomDocRef(currentRoomCode), updates);
+            } catch (e) {
+                console.error("Call number error:", e);
+                showToast("選號傳送失敗，請再點一次。", "error");
+            }
+        }
+
+        // ==========================================
+        // 8. Rendering & UI Updates
+        // ==========================================
+        function renderGameState() {
+            if (!roomData) return;
+
+            const size = roomData.boardSize || 5;
+            const totalNumbers = size * size;
+            const targetLines = getTargetLines(size);
+            applyBoardDimensionStyles(size);
+
+            // 1. Waiting Room State
+            if (roomData.status === 'waiting') {
+                switchView('view-waiting');
+                document.getElementById('display-room-code').textContent = roomData.roomCode;
+                document.getElementById('waiting-size-badge').textContent = `${size}×${size} 規格 • 1～${totalNumbers} 號 • 目標 ${targetLines} 條線`;
+                return;
+            }
+
+            // 2. Game Arena (Setup / Playing / Finished)
+            switchView('view-game');
+            document.getElementById('game-room-code').textContent = roomData.roomCode;
+            document.getElementById('game-size-tag').textContent = `${size}×${size} • ${targetLines}線勝`;
+            document.getElementById('header-subtitle').textContent = `${size}×${size} 即時策略對決 • 率先完成 ${targetLines} 條線獲勝`;
+
+            const me = roomData[playerRole];
+            const oppRole = playerRole === 'host' ? 'guest' : 'host';
+            const opp = roomData[oppRole] || { name: "等待對手...", lines: 0, ready: false, board: [] };
+
+            // Names & Ready Badges
+            document.getElementById('my-name-display').textContent = me.name;
+            document.getElementById('opp-name-display').textContent = opp.name;
+
+            const myReadyBadge = document.getElementById('my-ready-badge');
+            const oppReadyBadge = document.getElementById('opp-ready-badge');
+
+            if (roomData.status === 'setup') {
+                myReadyBadge.classList.toggle('hidden', !me.ready);
+                oppReadyBadge.classList.toggle('hidden', !opp.ready);
+            } else {
+                myReadyBadge.classList.add('hidden');
+                oppReadyBadge.classList.add('hidden');
+            }
+
+            // Evaluate lines
+            const calledNumbers = roomData.calledNumbers || [];
+            const myEval = evaluateBoard(myBoard, calledNumbers, size);
+            const oppLines = opp.lines || 0;
+
+            // Celebrate new line formed!
+            if (roomData.status === 'playing' && myEval.lineCount > lastCelebratedLines) {
+                lastCelebratedLines = myEval.lineCount;
+                playTone("C5", "16n");
+                playTone("E5", "16n", 0.08);
+                playTone("G5", "16n", 0.16);
+                playTone("C6", "8n", 0.24);
+                showToast(`太棒了！你已連成 ${myEval.lineCount} / ${targetLines} 條線！`, "success");
+            }
+
+            // Update Line Counts & Progress Indicators
+            document.getElementById('my-lines-text').textContent = `連線數: ${myEval.lineCount} / ${targetLines}`;
+            document.getElementById('opp-lines-text').textContent = `連線數: ${oppLines} / ${targetLines}`;
+            updateProgressIndicators('my-bingo-letters', myEval.lineCount, targetLines, 'bg-indigo-600 text-white');
+            updateProgressIndicators('opp-bingo-letters', oppLines, targetLines, 'bg-rose-500 text-white');
+
+            // Coin Toss / Random First Turn Banner
+            const coinTossBanner = document.getElementById('coin-toss-banner');
+            const coinTossText = document.getElementById('coin-toss-text');
+            if ((roomData.status === 'playing' || roomData.status === 'finished') && roomData.firstTurn) {
+                const starterName = roomData[roomData.firstTurn]?.name || (roomData.firstTurn === 'host' ? '房主' : '對手');
+                const isMeFirst = roomData.firstTurn === playerRole;
+                coinTossText.textContent = isMeFirst
+                    ? `系統隨機抽籤：本局由【${starterName} (你)】先攻開局！`
+                    : `系統隨機抽籤：本局由【${starterName}】先攻開局！`;
+                coinTossBanner.classList.remove('hidden');
+            } else {
+                coinTossBanner.classList.add('hidden');
+            }
+
+            // Update Turn Banner & Setup Controls Visibility
+            const turnBanner = document.getElementById('turn-banner');
+            const setupInstructions = document.getElementById('setup-instructions');
+            const setupControls = document.getElementById('setup-controls');
+            const playBoardLegend = document.getElementById('play-board-legend');
+
+            if (roomData.status === 'setup') {
+                setupInstructions.classList.remove('hidden');
+                setupControls.classList.remove('hidden');
+                playBoardLegend.classList.add('hidden');
+                document.getElementById('modal-gameover').classList.add('hidden');
+
+                const btnReady = document.getElementById('btn-ready');
+                if (me.ready) {
+                    btnReady.textContent = "取消準備 ↺";
+                    btnReady.className = "py-3 px-3 rounded-2xl bg-slate-600 hover:bg-slate-500 text-white font-black text-xs sm:text-sm shadow-md transition active:scale-95";
+                    turnBanner.textContent = "等待對手完成準備...";
+                    turnBanner.className = "w-full py-1.5 px-3 rounded-xl bg-amber-500 text-white font-black text-sm shadow-sm";
+                } else {
+                    btnReady.textContent = "準備完成 ✓";
+                    btnReady.className = "py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition active:scale-95";
+                    turnBanner.textContent = opp.ready ? "對手已就緒！按下準備立即抽籤開戰" : `自由排列你的 1~${totalNumbers} 賓果盤`;
+                    turnBanner.className = "w-full py-1.5 px-3 rounded-xl bg-indigo-600 text-white font-black text-sm shadow-sm";
+                }
+            } else if (roomData.status === 'playing') {
+                setupInstructions.classList.add('hidden');
+                setupControls.classList.add('hidden');
+                playBoardLegend.classList.remove('hidden');
+                document.getElementById('modal-gameover').classList.add('hidden');
+
+                if (roomData.turn === playerRole) {
+                    turnBanner.textContent = "🎯 輪到你選號！請點擊一個數字";
+                    turnBanner.className = "w-full py-1.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-sm shadow-md animate-pulse";
+                } else {
+                    turnBanner.textContent = `⏳ 等待 ${opp.name} 選號...`;
+                    turnBanner.className = "w-full py-1.5 px-3 rounded-xl bg-slate-200 text-slate-600 font-bold text-sm";
+                }
+            } else if (roomData.status === 'finished') {
+                setupInstructions.classList.add('hidden');
+                setupControls.classList.add('hidden');
+                playBoardLegend.classList.remove('hidden');
+                turnBanner.textContent = "🏁 對戰結束！";
+                turnBanner.className = "w-full py-1.5 px-3 rounded-xl bg-slate-800 text-amber-400 font-black text-sm";
+                renderGameOverModal(me, opp, myEval.lineCount, oppLines, size, targetLines);
+            }
+
+            // Update remaining badge above board
+            const remainingCount = Math.max(0, totalNumbers - calledNumbers.length);
+            document.getElementById('board-remaining-badge').textContent = `已劃記 ${calledNumbers.length} / ${totalNumbers}（剩餘 ${remainingCount} 個未選）`;
+
+            // Render Grids & History
+            renderBingoGrid(myEval.completedLineIndices);
+            renderHistoryAndTracker(calledNumbers, me.name, opp.name, size);
+        }
+
+        function updateProgressIndicators(containerId, lineCount, targetLines, activeClasses) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const bingoLetters = ['B', 'I', 'N', 'G', 'O'];
+
+            for (let idx = 0; idx < targetLines; idx++) {
+                const span = document.createElement('span');
+                const isLit = idx < lineCount;
+                const label = targetLines === 5 ? bingoLetters[idx] : (idx + 1);
+                const sizeCls = targetLines <= 5 ? 'w-5 h-5 text-[11px]' : 'w-4 h-4 text-[9px]';
+                span.className = `${sizeCls} rounded font-black flex items-center justify-center transition-all ${
+                    isLit ? `${activeClasses} shadow-sm` : 'bg-slate-200 text-slate-400'
+                }`;
+                span.textContent = label;
+                container.appendChild(span);
+            }
+        }
+
+        function renderBingoGrid(completedLineIndices = new Set()) {
+            const grid = document.getElementById('bingo-grid');
+            grid.innerHTML = '';
+
+            const total = currentBoardSize * currentBoardSize;
+            const calledNumbers = roomData?.calledNumbers || [];
+            const calledSet = new Set(calledNumbers);
+            const lastCalled = calledNumbers.length > 0 ? calledNumbers[calledNumbers.length - 1] : null;
+            const isSetup = roomData?.status === 'setup';
+            const isMyTurn = roomData?.status === 'playing' && roomData?.turn === playerRole;
+
+            // Update setup hint badge
+            if (isSetup) {
+                const nextNum = getNextMissingNumber();
+                const badge = document.getElementById('next-num-badge');
+                const hint = document.getElementById('setup-hint-text');
+                if (nextNum !== null) {
+                    badge.textContent = `下一個: ${nextNum}`;
+                    badge.classList.remove('hidden');
+                    hint.textContent = `點擊空格填入 ${nextNum}，或點擊「隨機排列」快速完成。`;
+                } else {
+                    badge.classList.add('hidden');
+                    hint.textContent = selectedSwapIndex !== null
+                        ? `已選取數字 ${myBoard[selectedSwapIndex]}，請點擊另一個格子交換位置。`
+                        : `已填滿 1~${total}！可點擊任意兩格交換位置，或按「準備完成」。`;
+                }
+            }
+
+            myBoard.forEach((num, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                if (isSetup) {
+                    if (num === 0) {
+                        btn.className = "bingo-cell number-font setup-empty";
+                        btn.textContent = "+";
+                    } else if (selectedSwapIndex === idx) {
+                        btn.className = "bingo-cell number-font setup-swap";
+                        btn.textContent = num;
+                    } else {
+                        btn.className = "bingo-cell number-font setup-filled";
+                        btn.textContent = num;
+                    }
+                    btn.onclick = () => handleSetupCellClick(idx);
+                } else {
+                    // Playing or Finished state
+                    const isMarked = calledSet.has(num);
+                    const isLine = completedLineIndices.has(idx);
+                    const isLast = num === lastCalled;
+
+                    let stateClasses = "bingo-cell number-font ";
+                    let innerMarkup = `<span style="position: relative; z-index: 2;">${num}</span>`;
+
+                    if (isLine) {
+                        stateClasses += "winning ";
+                        innerMarkup += `
+                            <span class="circle-stamp"></span>
+                            <span class="cell-badge-star">★</span>
+                        `;
+                    } else if (isMarked) {
+                        stateClasses += "marked ";
+                        innerMarkup += `
+                            <span class="circle-stamp"></span>
+                            <span class="cell-badge-check">✓</span>
+                        `;
+                    } else {
+                        stateClasses += "unmarked ";
+                        if (isMyTurn) {
+                            stateClasses += "selectable ";
+                        }
+                    }
+
+                    if (isLast) {
+                        stateClasses += "latest ";
+                        innerMarkup += `<span class="cell-badge-latest">最新</span>`;
+                    }
+
+                    btn.className = stateClasses;
+                    btn.innerHTML = innerMarkup;
+                    btn.disabled = isMarked || !isMyTurn;
+                    btn.onclick = () => handlePlayCellClick(idx);
+                }
+
+                grid.appendChild(btn);
+            });
+        }
+
+        let renderedTrackerSize = null;
+        function renderTrackerGrid(size = currentBoardSize) {
+            const tracker = document.getElementById('tracker-grid');
+            const total = size * size;
+            tracker.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+            tracker.innerHTML = '';
+            for (let i = 1; i <= total; i++) {
+                const badge = document.createElement('button');
+                badge.type = 'button';
+                badge.id = `tracker-num-${i}`;
+                badge.className = "py-1 rounded-lg text-center text-xs font-bold number-font bg-white text-slate-700 border border-slate-200/80 transition-all";
+                badge.textContent = i;
+                badge.onclick = () => callSpecificNumber(i);
+                tracker.appendChild(badge);
+            }
+            renderedTrackerSize = size;
+        }
+
+        function renderHistoryAndTracker(calledNumbers, myName, oppName, size = currentBoardSize) {
+            if (renderedTrackerSize !== size) {
+                renderTrackerGrid(size);
+            }
+
+            const total = size * size;
+            const calledSet = new Set(calledNumbers);
+            const lastCalled = calledNumbers.length > 0 ? calledNumbers[calledNumbers.length - 1] : null;
+            const remainingCount = Math.max(0, total - calledNumbers.length);
+            const isMyTurn = roomData?.status === 'playing' && roomData?.turn === playerRole;
+
+            document.getElementById('called-count').textContent = calledNumbers.length;
+            document.getElementById('total-count-label').textContent = total;
+            document.getElementById('remaining-count').textContent = remainingCount;
+
+            const actionHint = document.getElementById('tracker-action-hint');
+            if (roomData?.status === 'playing') {
+                actionHint.textContent = isMyTurn ? "點擊白底未選號碼直接喊號" : "白底為剩餘未選號碼";
+                actionHint.className = isMyTurn ? "text-[11px] font-black text-indigo-600" : "text-[11px] font-medium text-slate-500";
+            } else {
+                actionHint.textContent = "白底未選 / 灰底已劃記";
+                actionHint.className = "text-[11px] font-medium text-slate-400";
+            }
+
+            const padClass = size >= 9 ? "py-1 text-[10px]" : (size === 7 ? "py-1 text-[11px]" : "py-1.5 text-xs");
+
+            // Update 1-N mini tracker
+            for (let i = 1; i <= total; i++) {
+                const el = document.getElementById(`tracker-num-${i}`);
+                if (!el) continue;
+                const isCalled = calledSet.has(i);
+                el.disabled = isCalled || !isMyTurn;
+
+                if (i === lastCalled) {
+                    el.className = `${padClass} rounded-lg text-center font-black number-font bg-amber-400 text-slate-950 ring-2 ring-amber-500 shadow-sm scale-105 transition-all relative`;
+                    el.innerHTML = size >= 7 ? `${i}` : `${i}<span class="block text-[8px] leading-none font-black">最新</span>`;
+                } else if (isCalled) {
+                    el.className = `${padClass} rounded-lg text-center font-bold number-font bg-slate-200/80 text-slate-400 line-through border border-transparent transition-all cursor-default`;
+                    el.textContent = i;
+                } else {
+                    el.className = `${padClass} rounded-lg text-center font-black number-font bg-white text-slate-800 border border-slate-300 shadow-2xs transition-all ` +
+                        (isMyTurn ? "hover:bg-indigo-600 hover:text-white hover:border-indigo-600 cursor-pointer active:scale-95" : "cursor-default");
+                    el.textContent = i;
+                }
+            }
+
+            // Update Spotlight
+            const spotlightNum = document.getElementById('last-called-number');
+            const spotlightBy = document.getElementById('last-called-by');
+            if (lastCalled !== null) {
+                spotlightNum.textContent = lastCalled;
+                const callerName = roomData.lastCalledBy === playerRole ? `由你 (${myName}) 喊出` : `由對手 (${oppName}) 喊出`;
+                spotlightBy.textContent = callerName;
+            } else {
+                spotlightNum.textContent = "--";
+                const starterName = roomData.firstTurn ? (roomData[roomData.firstTurn]?.name || '') : '';
+                spotlightBy.textContent = roomData.status === 'setup'
+                    ? "等待雙方完成盤面設定"
+                    : `隨機抽籤由 ${starterName} 先攻選號`;
+            }
+
+            // Update History Log (Newest on top)
+            const logList = document.getElementById('call-history-list');
+            if (calledNumbers.length === 0) {
+                logList.innerHTML = `<div class="text-slate-400 text-center py-6">${roomData.status === 'setup' ? '排列完成後點擊「準備完成」' : '遊戲開始！點擊賓果盤上的數字進行選號'}</div>`;
+                return;
+            }
+
+            logList.innerHTML = '';
+            // Use stored firstTurn (fallback to parity deduction if missing)
+            const firstCaller = roomData.firstTurn || (roomData.turn === 'host'
+                ? (calledNumbers.length % 2 === 1 ? 'guest' : 'host')
+                : (calledNumbers.length % 2 === 1 ? 'host' : 'guest'));
+
+            for (let i = calledNumbers.length - 1; i >= 0; i--) {
+                const num = calledNumbers[i];
+                const callerRole = (i % 2 === 0) ? firstCaller : (firstCaller === 'host' ? 'guest' : 'host');
+                const isMe = callerRole === playerRole;
+
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between py-1 px-2 rounded-lg " + (i === calledNumbers.length - 1 ? "bg-amber-50 border border-amber-200/70" : "bg-white");
+                row.innerHTML = `
+                    <span class="font-medium ${isMe ? 'text-indigo-700' : 'text-rose-600'}">
+                        第 ${i + 1} 手 • ${isMe ? myName : oppName}
+                    </span>
+                    <span class="font-black number-font text-slate-800 bg-slate-100 px-2 py-0.5 rounded">${num} 號</span>
+                `;
+                logList.appendChild(row);
+            }
+        }
+
+        // ==========================================
+        // 9. Game Over, Opponent Board Reveal & Rematch
+        // ==========================================
+        let hasTriggeredEndCelebration = false;
+
+        function renderGameOverModal(me, opp, myLines, oppLines, size = currentBoardSize, targetLines = getTargetLines(size)) {
+            const modal = document.getElementById('modal-gameover');
+            const isHidden = modal.classList.contains('hidden');
+            modal.classList.remove('hidden');
+
+            const isWinner = roomData.winner === playerRole;
+            const isTie = roomData.winner === 'tie';
+
+            const iconEl = document.getElementById('gameover-icon');
+            const titleEl = document.getElementById('gameover-title');
+            const subEl = document.getElementById('gameover-subtitle');
+
+            if (isTie) {
+                iconEl.textContent = "🤝";
+                iconEl.className = "w-20 h-20 rounded-3xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner";
+                titleEl.textContent = "驚人的平手！";
+                subEl.textContent = `雙方同時達成了 ${targetLines} 條賓果連線，勢均力敵！`;
+            } else if (isWinner) {
+                iconEl.textContent = "🏆";
+                iconEl.className = "w-20 h-20 rounded-3xl bg-amber-100 text-amber-500 flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner";
+                titleEl.textContent = "恭喜獲勝！";
+                subEl.textContent = `太神啦！你率先在 ${size}×${size} 盤面連成了 ${targetLines} 條線！`;
+            } else {
+                iconEl.textContent = "💪";
+                iconEl.className = "w-20 h-20 rounded-3xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner";
+                titleEl.textContent = "惜敗一局！";
+                subEl.textContent = `${opp.name} 率先達成了 ${targetLines} 條線，再接再厲！`;
+            }
+
+            document.getElementById('end-my-name').textContent = `${me.name} (你)`;
+            document.getElementById('end-opp-name').textContent = opp.name;
+            document.getElementById('end-my-lines').textContent = `${myLines} / ${targetLines} 條線`;
+            document.getElementById('end-opp-lines').textContent = `${oppLines} / ${targetLines} 條線`;
+
+            // Populate Opponent's Board for Reveal
+            document.getElementById('opp-reveal-title').textContent = `對手的 ${size}×${size} 賓果盤`;
+            const oppGrid = document.getElementById('opp-reveal-grid');
+            oppGrid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+            oppGrid.innerHTML = '';
+            const calledSet = new Set(roomData.calledNumbers || []);
+            const oppEval = evaluateBoard(opp.board || [], roomData.calledNumbers || [], size);
+            const revealFontCls = size >= 9 ? "text-[9px]" : (size === 7 ? "text-[10px]" : "text-xs");
+
+            (opp.board || []).forEach((num, idx) => {
+                const cell = document.createElement('div');
+                const isLine = oppEval.completedLineIndices.has(idx);
+                const isMarked = calledSet.has(num);
+                let cls = `aspect-square rounded-md flex items-center justify-center ${revealFontCls} font-black number-font `;
+                if (isLine) cls += "bg-amber-500 text-white";
+                else if (isMarked) cls += "bg-rose-500 text-white";
+                else cls += "bg-white text-slate-700 border border-slate-200";
+                cell.className = cls;
+                cell.textContent = num;
+                oppGrid.appendChild(cell);
+            });
+
+            // Rematch Button Status
+            const btnRematch = document.getElementById('btn-rematch');
+            const rematchStatusText = document.getElementById('rematch-status-text');
+
+            if (me.rematch) {
+                btnRematch.textContent = "已發送再戰請求 ✓";
+                btnRematch.disabled = true;
+                btnRematch.classList.add('opacity-70');
+                rematchStatusText.textContent = "正在等待對手同意再玩一局...";
+                rematchStatusText.classList.remove('hidden');
+            } else {
+                btnRematch.textContent = "再玩一局 🔄";
+                btnRematch.disabled = false;
+                btnRematch.classList.remove('opacity-70');
+                if (opp.rematch) {
+                    rematchStatusText.textContent = `🔥 ${opp.name} 想要再玩一局！`;
+                    rematchStatusText.classList.remove('hidden');
+                } else {
+                    rematchStatusText.classList.add('hidden');
+                }
+            }
+
+            // Trigger Confetti & Victory Fanfare once per game end
+            if (isHidden && !hasTriggeredEndCelebration) {
+                hasTriggeredEndCelebration = true;
+                if (isWinner || isTie) {
+                    playTone("C5", "16n");
+                    playTone("E5", "16n", 0.1);
+                    playTone("G5", "16n", 0.2);
+                    playTone("C6", "4n", 0.3);
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                    }
+                } else {
+                    playTone("E4", "8n");
+                    playTone("C4", "4n", 0.15);
+                }
+            }
+        }
+
+        window.toggleOpponentBoardReveal = () => {
+            const box = document.getElementById('opponent-board-reveal');
+            const btnText = document.getElementById('reveal-btn-text');
+            const isHidden = box.classList.contains('hidden');
+            box.classList.toggle('hidden', !isHidden);
+            btnText.textContent = isHidden ? "隱藏對手的賓果盤" : "查看對手的賓果盤排列";
+        };
+
+        window.requestRematch = async () => {
+            if (!roomData || !currentRoomCode) return;
+            try {
+                playTone("G5", "16n");
+                await updateDoc(getRoomDocRef(currentRoomCode), {
+                    [`${playerRole}.rematch`]: true
+                });
+            } catch (e) {
+                console.error("Rematch request error:", e);
+                showToast("請求失敗，請稍後再試。", "error");
+            }
+        };
+
+        async function executeRematchReset() {
+            if (!roomData || !currentRoomCode) return;
+            hasTriggeredEndCelebration = false;
+            lastCelebratedLines = 0;
+
+            const size = roomData.boardSize || 5;
+            const newHostBoard = createShuffledNumbers(size);
+            const newGuestBoard = createShuffledNumbers(size);
+            const nextRound = (roomData.roundNumber || 1) + 1;
+
+            try {
+                await updateDoc(getRoomDocRef(currentRoomCode), {
+                    status: 'setup',
+                    roundNumber: nextRound,
+                    firstTurn: null,
+                    calledNumbers: [],
+                    lastCalledBy: null,
+                    winner: null,
+                    'host.ready': false,
+                    'host.lines': 0,
+                    'host.rematch': false,
+                    'host.board': newHostBoard,
+                    'guest.ready': false,
+                    'guest.lines': 0,
+                    'guest.rematch': false,
+                    'guest.board': newGuestBoard
+                });
+            } catch (e) {
+                console.error("Rematch reset error:", e);
+            }
+        }
+
+        // ==========================================
+        // 10. Leave Room & Cleanup
+        // ==========================================
+        window.confirmLeaveRoom = () => {
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.remove('hidden');
+            document.getElementById('confirm-yes-btn').onclick = () => {
+                closeConfirmModal();
+                leaveRoom();
+            };
+        };
+
+        window.closeConfirmModal = () => {
+            document.getElementById('modal-confirm').classList.add('hidden');
+        };
+
+        window.leaveRoom = async () => {
+            if (currentRoomCode && roomData && playerRole) {
+                try {
+                    const roomRef = getRoomDocRef(currentRoomCode);
+                    if (playerRole === 'host') {
+                        await updateDoc(roomRef, { host: null, status: 'closed' });
+                    } else {
+                        await updateDoc(roomRef, { guest: null, status: 'waiting', 'host.ready': false });
+                    }
+                } catch (e) {
+                    // Ignore cleanup errors
+                }
+            }
+            resetToLobby();
+        };
+
+        function resetToLobby() {
+            if (roomUnsubscribe) {
+                roomUnsubscribe();
+                roomUnsubscribe = null;
+            }
+            currentRoomCode = null;
+            roomData = null;
+            playerRole = null;
+            selectedSwapIndex = null;
+            lastCelebratedLines = 0;
+            hasTriggeredEndCelebration = false;
+            document.getElementById('modal-gameover').classList.add('hidden');
+            document.getElementById('opponent-board-reveal').classList.add('hidden');
+            switchView('view-lobby');
+        }
+
+        // Start application on window load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

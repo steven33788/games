@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>金曲神耳 · GOLDEN EAR 音感爭霸戰</title>
+  <style>
+    :root {
+      --bg-base: #07070a;
+      --obsidian-dark: rgba(10, 10, 14, 0.82);
+      --obsidian-mid: rgba(20, 21, 28, 0.90);
+      --obsidian-hover: rgba(34, 36, 48, 0.96);
+      --border-subtle: rgba(255, 224, 158, 0.22);
+      --border-gold: rgba(245, 176, 65, 0.5);
+      --gold: #f5b041;
+      --gold-bright: #ffd166;
+      --gold-light: #ffe8b3;
+      --caramel-deep: #b96a12;
+      --gold-glow: rgba(245, 176, 65, 0.36);
+      --text-main: #f9f9fb;
+      --text-sub: #b4b5c4;
+      --text-dim: #737486;
+      --green: #1ed760;
+      --green-bg: rgba(30, 215, 96, 0.2);
+      --red: #ff4769;
+      --red-bg: rgba(255, 71, 105, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 176, 65, 0.12), transparent 55%),
+        var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 44px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      z-index: 1;
+    }
+
+    /* 頂部導覽列 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--gold-bright), var(--caramel-deep));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.18rem;
+      box-shadow: 0 4px 18px var(--gold-glow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      color: #140c02;
+    }
+
+    .brand-titles h1 {
+      font-size: 1.35rem;
+      margin: 0;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fff 15%, var(--gold-light) 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-titles small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+
+    .back-link {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 99px;
+      background: rgba(24, 25, 32, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: all 0.2s ease;
+    }
+    .back-link:hover {
+      color: var(--gold-light);
+      border-color: var(--border-gold);
+      transform: translateY(-1px);
+    }
+
+    /* 主卡片框框（四場景專屬背景照片） */
+    .glass-card {
+      background-color: #121218;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-subtle);
+      box-shadow:
+        0 24px 52px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(245, 176, 65, 0.08),
+        inset 0 1px 0 rgba(255, 232, 179, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #view-lobby {
+      background-image:
+        linear-gradient(180deg, rgba(10, 10, 14, 0.56) 0%, rgba(10, 10, 14, 0.84) 100%),
+        url("./bg-lobby.jpg"), url("./bg-lobby.jpeg"), url("./bg-lobby.png"), url("./bg-lobby.JPG"), url("./bg-lobby.PNG");
+    }
+    #view-waiting {
+      background-image:
+        linear-gradient(180deg, rgba(10, 10, 14, 0.58) 0%, rgba(10, 10, 14, 0.86) 100%),
+        url("./bg-waiting.jpg"), url("./bg-waiting.jpeg"), url("./bg-waiting.png"), url("./bg-waiting.JPG"), url("./bg-waiting.PNG");
+    }
+    #view-game {
+      background-image:
+        linear-gradient(180deg, rgba(10, 10, 14, 0.52) 0%, rgba(10, 10, 14, 0.85) 100%),
+        url("./bg-battle.jpg"), url("./bg-battle.jpeg"), url("./bg-battle.png"), url("./bg-battle.JPG"), url("./bg-battle.PNG");
+    }
+    #view-finished {
+      background-image:
+        linear-gradient(180deg, rgba(10, 10, 14, 0.54) 0%, rgba(10, 10, 14, 0.86) 100%),
+        url("./bg-result.jpg"), url("./bg-result.jpeg"), url("./bg-result.png"), url("./bg-result.JPG"), url("./bg-result.PNG");
+    }
+
+    /* 頂部回合倒數光條 */
+    .progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold-bright), #ff6b35);
+      transition: width 0.12s linear;
+    }
+
+    .progress-fill.prep {
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+
+    .progress-fill.reveal {
+      background: linear-gradient(90deg, var(--green), #34d399);
+      box-shadow: 0 0 12px rgba(30, 215, 96, 0.5);
+    }
+
+    .progress-fill.urgent {
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red);
+    }
+
+    .progress-fill.unlimited {
+      background: linear-gradient(90deg, var(--gold), #fde68a);
+      animation: breathe 2.4s infinite ease-in-out;
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      opacity: 0.88;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    /* 輸入框與右側一鍵清除鈕 */
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px 40px 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 224, 158, 0.22);
+      background: rgba(10, 10, 14, 0.82);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 500;
+      outline: none;
+      transition: 0.2s;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .input-field:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-glow), inset 0 2px 6px rgba(0, 0, 0, 0.55);
+      background: rgba(14, 14, 20, 0.94);
+    }
+
+    .clear-input-btn {
+      position: absolute;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ddd;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+    }
+    .clear-input-btn:hover {
+      background: rgba(245, 176, 65, 0.35);
+      color: #fff;
+    }
+
+    /* 主行動鍵 */
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-gold {
+      border: 1px solid rgba(255, 224, 158, 0.55);
+      background: linear-gradient(160deg, var(--gold-bright) 0%, var(--gold) 48%, var(--caramel-deep) 100%);
+      color: #140c02;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      box-shadow:
+        0 3px 0 #7a4308,
+        0 8px 22px var(--gold-glow),
+        inset 0 1px 0 rgba(255, 248, 225, 0.75);
+    }
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow:
+        0 5px 0 #7a4308,
+        0 12px 28px rgba(245, 176, 65, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 #7a4308,
+        0 4px 12px var(--gold-glow),
+        inset 0 1px 0 rgba(255, 248, 225, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(24, 25, 32, 0.84);
+      backdrop-filter: blur(8px);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 3px 0 rgba(8, 8, 12, 0.9),
+        0 6px 16px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(38, 40, 50, 0.92);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(8, 8, 12, 0.9);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    /* 房號銘牌 */
+    .room-banner {
+      background: rgba(14, 14, 20, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px dashed rgba(245, 176, 65, 0.55);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .room-banner:hover {
+      border-color: var(--gold-bright);
+      background: rgba(22, 22, 30, 0.88);
+    }
+    .room-code-text {
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: 10px;
+      color: var(--gold-light);
+      text-shadow: 0 0 24px var(--gold-glow);
+      margin: 2px 0;
+      padding-left: 10px;
+    }
+
+    /* 規則分段選擇器 */
+    .seg-grid {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .seg-grid.c-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg-grid.c-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-grid.c-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .seg-item {
+      position: relative;
+      padding: 11px 6px;
+      border-radius: 12px;
+      background: var(--obsidian-dark);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 224, 158, 0.14);
+      color: var(--text-sub);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+    .seg-item span {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .seg-item:hover {
+      background: rgba(28, 29, 38, 0.92);
+      border-color: rgba(255, 224, 158, 0.34);
+      color: #fff;
+    }
+    .seg-item.active {
+      background: linear-gradient(160deg, rgba(138, 82, 18, 0.65), rgba(48, 28, 8, 0.92));
+      border-color: var(--gold-bright);
+      color: var(--gold-light);
+      box-shadow:
+        0 4px 14px rgba(245, 176, 65, 0.28),
+        inset 0 1px 0 rgba(255, 232, 179, 0.35);
+    }
+    .seg-item.active span {
+      color: var(--gold-bright);
+    }
+    .seg-item.active::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 8px var(--gold-bright);
+    }
+
+    /* 歌手標籤雲 */
+    .artist-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 145px;
+      overflow-y: auto;
+      padding: 12px;
+      background: rgba(10, 10, 14, 0.78);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--obsidian-dark);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .chip:hover {
+      border-color: rgba(255, 224, 158, 0.35);
+      color: #fff;
+    }
+    .chip.selected {
+      background: linear-gradient(145deg, rgba(138, 82, 18, 0.72), rgba(52, 30, 8, 0.92));
+      border-color: var(--gold-bright);
+      color: var(--gold-light);
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(245, 176, 65, 0.25);
+    }
+    .chip.selected::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 6px var(--gold-bright);
+    }
+
+    /* ==========================================
+       黑膠唱盤舞台 + 環繞唱片圓形播放進度跑條
+       ========================================== */
+    .turntable-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 14px;
+      position: relative;
+    }
+
+    .turntable-unit {
+      position: relative;
+      width: 176px;
+      height: 166px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .turntable-unit:hover { transform: scale(1.03); }
+    .turntable-unit:active { transform: scale(0.96); }
+
+    /* 環繞唱片的 SVG 圓形播放跑條 */
+    .clip-ring-svg {
+      position: absolute;
+      width: 162px;
+      height: 162px;
+      transform: rotate(-90deg);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .clip-ring-bg {
+      fill: none;
+      stroke: rgba(255, 224, 158, 0.12);
+      stroke-width: 4;
+    }
+    .clip-ring-progress {
+      fill: none;
+      stroke: var(--gold-bright);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 477.52; /* 2 * PI * 76 */
+      stroke-dashoffset: 477.52;
+      filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.85));
+      transition: stroke 0.25s ease;
+    }
+    .clip-ring-progress.reveal-mode {
+      stroke: var(--green);
+      filter: drop-shadow(0 0 6px rgba(30, 215, 96, 0.85));
+    }
+
+    /* 放大後的黑膠唱片 (144px) 與中央大圓標 (78px) */
+    .vinyl {
+      width: 144px;
+      height: 144px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 41px, rgba(245, 176, 65, 0.1) 42px, transparent 43px),
+        repeating-radial-gradient(circle at 50% 50%, #121216 0px, #121216 3px, #1f1f27 4px, #121216 5px);
+      border: 2px solid #353542;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 4.2s linear infinite;
+      animation-play-state: paused;
+      transition: box-shadow 0.4s ease;
+      z-index: 1;
+    }
+
+    .vinyl.spinning {
+      animation-play-state: running;
+      box-shadow: 0 14px 38px var(--gold-glow);
+    }
+
+    .vinyl-core {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--caramel-deep));
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 2.5px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vinyl-qmark {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #140c02;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .vinyl-spindle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #09090c;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      z-index: 2;
+    }
+
+    .tonearm {
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      width: 50px;
+      height: 88px;
+      pointer-events: none;
+      transform-origin: 38px 11px;
+      transform: rotate(-24deg);
+      transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.4, 1);
+      z-index: 3;
+    }
+    .tonearm.engaged {
+      transform: rotate(5deg);
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .prep-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 24, 38, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-top: 8px;
+      animation: popPulse 0.9s infinite ease-in-out;
+    }
+
+    @keyframes popPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* 加聽延長鍵 */
+    .extend-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(68, 42, 12, 0.88), rgba(28, 18, 7, 0.94));
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--gold);
+      box-shadow:
+        inset 0 0 0 2px rgba(245, 176, 65, 0.2),
+        0 4px 14px rgba(0, 0, 0, 0.5);
+      color: var(--gold-bright);
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      margin-bottom: 14px;
+    }
+    .extend-btn:hover:not(:disabled) {
+      background: linear-gradient(145deg, rgba(94, 58, 16, 0.95), rgba(40, 26, 10, 0.98));
+      border-color: var(--gold-light);
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 224, 158, 0.3),
+        0 6px 18px var(--gold-glow);
+    }
+    .extend-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .extend-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 作答選項卡 */
+    .options-wrap {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .options-wrap.g-4 { grid-template-columns: repeat(2, 1fr); }
+    .options-wrap.g-6 { grid-template-columns: repeat(2, 1fr); }
+    .options-wrap.g-9 { grid-template-columns: repeat(3, 1fr); }
+
+    @media (max-width: 440px) {
+      .options-wrap.g-9 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .opt-card {
+      padding: 15px 12px;
+      border-radius: 14px;
+      background: var(--obsidian-mid);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 224, 158, 0.18);
+      color: var(--text-main);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+      text-align: center;
+      line-height: 1.35;
+      word-break: break-word;
+      box-shadow:
+        0 3px 0 rgba(6, 6, 10, 0.95),
+        0 6px 14px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .opt-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: var(--obsidian-hover);
+      border-color: var(--gold-bright);
+      box-shadow:
+        0 5px 0 rgba(6, 6, 10, 0.95),
+        0 10px 20px rgba(245, 176, 65, 0.24),
+        inset 0 1px 0 rgba(255, 232, 179, 0.22);
+    }
+    .opt-card:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 rgba(6, 6, 10, 0.95),
+        0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .opt-card.selected {
+      background: linear-gradient(155deg, rgba(145, 86, 18, 0.72), rgba(45, 26, 8, 0.95));
+      border-color: var(--gold-bright);
+      box-shadow:
+        0 0 18px var(--gold-glow),
+        inset 0 0 0 1px rgba(255, 232, 179, 0.35);
+      color: var(--gold-light);
+    }
+    .opt-card.correct {
+      background: linear-gradient(155deg, rgba(30, 215, 96, 0.35), rgba(12, 54, 28, 0.92));
+      border-color: var(--green);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(30, 215, 96, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .opt-card.wrong {
+      background: linear-gradient(155deg, rgba(255, 71, 105, 0.30), rgba(58, 14, 24, 0.92));
+      border-color: var(--red);
+      color: #ffb3c1;
+      box-shadow: 0 0 14px rgba(255, 71, 105, 0.25);
+    }
+    .opt-card:disabled {
+      cursor: default;
+      transform: none;
+    }
+
+    /* 揭曉卡片 */
+    .reveal-box {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(22, 68, 38, 0.85), rgba(14, 14, 20, 0.94));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(30, 215, 96, 0.48);
+      text-align: center;
+      animation: slideUp 0.25s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================
+       精美獎牌排名標示（取代 #1 #2）
+       ========================================== */
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      margin-right: 9px;
+      flex-shrink: 0;
+    }
+    .rank-1 {
+      background: linear-gradient(135deg, #ffe082, #d48817);
+      color: #1c1002;
+      box-shadow: 0 0 12px rgba(245, 176, 65, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      border: 1px solid #fff3c4;
+    }
+    .rank-2 {
+      background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+      color: #0f172a;
+      box-shadow: 0 0 10px rgba(203, 213, 225, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      border: 1px solid #ffffff;
+    }
+    .rank-3 {
+      background: linear-gradient(135deg, #f3b080, #9a4e1c);
+      color: #1f0c02;
+      box-shadow: 0 0 10px rgba(217, 119, 54, 0.35), inset 0 1px 0 rgba(255, 224, 198, 0.6);
+      border: 1px solid #ffd8be;
+    }
+    .rank-other {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-sub);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.78rem;
+    }
+
+    .score-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+    }
+    .score-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      background: rgba(12, 12, 16, 0.80);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+    .score-list li.top-1 {
+      border-color: rgba(245, 176, 65, 0.45);
+      background: linear-gradient(90deg, rgba(64, 42, 12, 0.55), rgba(14, 14, 20, 0.85));
+    }
+
+    /* 結算歌單明細 */
+    .summary-card {
+      background: rgba(12, 12, 16, 0.80);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 9px;
+    }
+
+    .fuzzy-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(245, 176, 65, 0.24);
+      color: var(--gold-light);
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .bonus-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(255, 209, 102, 0.22);
+      color: var(--gold-bright);
+      border: 1px solid rgba(255, 209, 102, 0.38);
+      margin-left: 5px;
+    }
+
+    .mini-btn {
+      background: none;
+      border: none;
+      color: var(--gold-bright);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Toast 浮動提示氣泡 */
+    #toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(22, 22, 30, 0.95);
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-light);
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+    }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #pause-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #140c02;
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      z-index: 999;
+    }
+
+    #yt-wrapper {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 320px;
+      height: 180px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="yt-wrapper"><div id="yt-player"></div></div>
+<div id="toast-msg"></div>
+<div id="pause-banner" class="hidden" onclick="resumeConnection()">連線已暫停以節省名額，點此恢復</div>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo-badge">🏆</div>
+      <div class="brand-titles">
+        <h1>金曲神耳</h1>
+        <small>GOLDEN EAR · 音感爭霸戰</small>
+      </div>
+    </div>
+    <a href="index.html" class="back-link">← 返回大廳</a>
+  </header>
+
+  <!-- 畫面 1：建立 / 加入房間 -->
+  <div id="view-lobby" class="glass-card">
+    <div style="font-size: 0.82rem; color: var(--gold-light); margin-bottom: 16px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,0.8);" id="pool-count-hint">載入曲庫中…</div>
+
+    <div class="section-title">你的玩家暱稱</div>
+    <input type="text" id="player-name" class="input-field" placeholder="輸入暱稱（例如：阿瑞）" maxlength="12" />
+
+    <div style="margin-top: 18px;">
+      <button class="btn btn-gold" onclick="createRoom()">建立房間並取得房號</button>
+    </div>
+
+    <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-subtle);">
+      <div class="section-title">輸入房號加入好友</div>
+      <input type="text" id="join-code" class="input-field" placeholder="4 碼房號（例如：8XYL）" maxlength="4" style="text-transform: uppercase; letter-spacing: 3px; font-weight: 700;" />
+      <button class="btn btn-secondary" style="margin-top: 10px;" onclick="joinRoom()">加入對戰房間</button>
+    </div>
+  </div>
+
+  <!-- 畫面 2：等待室與規則設定 -->
+  <div id="view-waiting" class="glass-card hidden">
+    <div class="room-banner" onclick="copyRoomLink()">
+      <div style="font-size: 0.74rem; color: var(--gold); font-weight: 700; letter-spacing: 1px;">ROOM CODE · 點擊複製邀請連結</div>
+      <div class="room-code-text" id="display-room-code">----</div>
+      <div style="font-size: 0.75rem; color: var(--text-sub);" id="share-url-hint"></div>
+    </div>
+
+    <div class="section-title">已連線玩家</div>
+    <ul class="score-list" id="waiting-players" style="margin-bottom: 18px;"></ul>
+
+    <!-- 房主設定面板 -->
+    <div id="host-controls" class="hidden" style="border-top: 1px solid var(--border-subtle); padding-top: 18px;">
+      <div class="section-title">1. 對戰題數</div>
+      <div class="seg-grid c-2" id="seg-rounds">
+        <button type="button" class="seg-item active" data-val="10" onclick="updateSetting('targetRounds', 10)">10 題<span>標準局</span></button>
+        <button type="button" class="seg-item" data-val="20" onclick="updateSetting('targetRounds', 20)">20 題<span>馬拉松局</span></button>
+      </div>
+
+      <div class="section-title">2. 播放片段長度</div>
+      <div class="seg-grid c-3" id="seg-clip">
+        <button type="button" class="seg-item" data-val="1.5" onclick="updateSetting('clipDuration', 1.5)">1.5 秒<span>地獄 1.5×</span></button>
+        <button type="button" class="seg-item active" data-val="3" onclick="updateSetting('clipDuration', 3)">3 秒<span>進階 1.2×</span></button>
+        <button type="button" class="seg-item" data-val="5" onclick="updateSetting('clipDuration', 5)">5 秒<span>標準 1.0×</span></button>
+      </div>
+
+      <div class="section-title">3. 片段位置</div>
+      <div class="seg-grid c-2" id="seg-pos">
+        <button type="button" class="seg-item active" data-val="chorus" onclick="updateSetting('clipPosition', 'chorus')">🔥 副歌高潮<span>標準 1.0×</span></button>
+        <button type="button" class="seg-item" data-val="random" onclick="updateSetting('clipPosition', 'random')">🎲 隨機片段<span>進階 1.2×</span></button>
+      </div>
+
+      <div class="section-title">4. 每題答題時限</div>
+      <div class="seg-grid c-4" id="seg-time">
+        <button type="button" class="seg-item" data-val="10" onclick="updateSetting('answerTimeLimit', 10)">10 秒<span>快節奏</span></button>
+        <button type="button" class="seg-item active" data-val="20" onclick="updateSetting('answerTimeLimit', 20)">20 秒<span>標準</span></button>
+        <button type="button" class="seg-item" data-val="30" onclick="updateSetting('answerTimeLimit', 30)">30 秒<span>充裕</span></button>
+        <button type="button" class="seg-item" data-val="0" onclick="updateSetting('answerTimeLimit', 0)">不限時<span>休閒</span></button>
+      </div>
+
+      <div class="section-title">5. 作答模式</div>
+      <div class="seg-grid c-4" id="seg-mode">
+        <button type="button" class="seg-item active" data-val="choice_4" onclick="updateSetting('answerMode', 'choice_4')">四選一<span>500 分</span></button>
+        <button type="button" class="seg-item" data-val="choice_6" onclick="updateSetting('answerMode', 'choice_6')">六選一<span>650 分</span></button>
+        <button type="button" class="seg-item" data-val="choice_9" onclick="updateSetting('answerMode', 'choice_9')">九選一<span>800 分</span></button>
+        <button type="button" class="seg-item" data-val="typing" onclick="updateSetting('answerMode', 'typing')">打字搶答<span>1000 分</span></button>
+      </div>
+
+      <div class="section-title">
+        <span>6. 出題歌手池（可複選）</span>
+        <span>
+          <button type="button" class="mini-btn" onclick="toggleAllArtists(true)">全選</button>
+          <span style="color: #666;">/</span>
+          <button type="button" class="mini-btn" onclick="toggleAllArtists(false)">清空</button>
+        </span>
+      </div>
+      <div class="artist-box" id="host-artist-pool"></div>
+
+      <button class="btn btn-gold" id="btn-start-game" onclick="startGame()">開始對戰</button>
+    </div>
+
+    <!-- 房客同步預覽規則 -->
+    <div id="guest-waiting-msg" class="hidden" style="background: rgba(10,10,14,0.82); backdrop-filter: blur(8px); padding: 16px; border-radius: 16px; border: 1px solid var(--border-subtle); font-size: 0.88rem; line-height: 1.75;">
+      <div style="color: var(--gold); font-weight: 800; margin-bottom: 4px;">📋 目前房間規則設定</div>
+      <div id="guest-rules-summary">載入中…</div>
+      <div style="color: var(--text-sub); margin-top: 8px; font-size: 0.82rem;">⏳ 等待房主確認規則並按下開始…</div>
+    </div>
+  </div>
+
+  <!-- 畫面 3：對戰進行中 & 每題自動 6 秒揭曉 -->
+  <div id="view-game" class="glass-card hidden">
+    <div class="progress-track">
+      <div class="progress-fill" id="timer-bar"></div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; margin-bottom: 6px;">
+      <span id="round-indicator" style="font-size: 0.9rem; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.8);">第 1 / 10 題</span>
+      <span id="countdown-text" style="font-size: 0.88rem; font-weight: 800; color: var(--gold-bright); text-shadow: 0 1px 4px rgba(0,0,0,0.8);">準備開始…</span>
+    </div>
+
+    <!-- 黑膠唱盤舞台 + 環繞圓形播放跑條 -->
+    <div class="turntable-stage">
+      <div class="turntable-unit" title="點擊黑膠唱片重播" onclick="handleVinylClick()">
+        <!-- 環繞唱片播放進度環 -->
+        <svg class="clip-ring-svg" viewBox="0 0 162 162">
+          <circle class="clip-ring-bg" cx="81" cy="81" r="76" />
+          <circle class="clip-ring-progress" id="clip-ring-circle" cx="81" cy="81" r="76" />
+        </svg>
+
+        <div class="vinyl" id="vinyl-disc">
+          <div class="vinyl-core" id="vinyl-core">
+            <span class="vinyl-qmark" id="vinyl-qmark">?</span>
+            <div class="vinyl-spindle"></div>
+          </div>
+        </div>
+        <svg class="tonearm" id="tonearm" viewBox="0 0 50 88" fill="none">
+          <circle cx="38" cy="11" r="7.5" fill="#3a3a46" stroke="#626272" stroke-width="2"/>
+          <path d="M38 11 L29 59 L17 75" stroke="#e4e4ec" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="12" y="72" width="8.5" height="12" rx="2" transform="rotate(35 16 77)" fill="#f5b041"/>
+        </svg>
+      </div>
+
+      <div id="prep-banner" class="prep-pill hidden">
+        ⏱ 音樂即將開始：<span id="prep-sec-num">3</span> 秒
+      </div>
+      <div id="audio-status" style="font-size: 0.82rem; color: var(--gold-light); margin-top: 8px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,0.9);">等待播歌…</div>
+      <div id="vinyl-tap-hint" style="font-size: 0.72rem; color: var(--text-sub); margin-top: 2px; text-shadow: 0 1px 4px rgba(0,0,0,0.9);">💿 點擊黑膠唱片重播</div>
+    </div>
+
+    <!-- 策略加聽按鈕 -->
+    <button type="button" class="extend-btn" id="btn-extend" onclick="extendClipAllowance()">
+      ➕ 加聽 1 倍長度（目前 <span id="current-allow-sec">3</span>s → 倍率降為 0.6×）
+    </button>
+
+    <!-- 作答區 -->
+    <div id="question-area">
+      <div style="margin-bottom: 8px;">
+        <span id="prompt-instruction" style="font-size: 0.88rem; font-weight: 700; color: #e2e3ec; text-shadow: 0 1px 4px rgba(0,0,0,0.9);">選出正確歌名</span>
+      </div>
+
+      <div class="options-wrap g-4" id="options-container"></div>
+
+      <div id="typing-container" class="hidden" style="margin-top: 10px;">
+        <div class="input-wrap">
+          <input type="text" id="typing-input" class="input-field" placeholder="輸入歌名（4字以上容許2錯字）…" autocomplete="off" />
+          <button type="button" class="clear-input-btn" id="btn-clear-typing" title="清空輸入" onclick="clearTypingInput()">✕</button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1.55fr; gap: 10px; margin-top: 10px;">
+          <button type="button" class="btn btn-secondary" id="btn-skip-typing" onclick="skipTypingAnswer()">🤷 不知道（跳過）</button>
+          <button type="button" class="btn btn-gold" id="btn-submit-typing" onclick="submitTypingAnswer()">送出答案</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 回合揭曉區 -->
+    <div id="reveal-area" class="reveal-box hidden">
+      <div style="color: var(--green); font-size: 0.76rem; font-weight: 800; letter-spacing: 1.2px;">ANSWER · 正解揭曉</div>
+      <div id="reveal-title" style="font-size: 1.48rem; font-weight: 900; color: #fff; margin: 6px 0 3px;"></div>
+      <div id="reveal-artist" style="color: var(--text-sub); font-size: 0.92rem; margin-bottom: 8px;"></div>
+      <div id="reveal-auto-hint" style="font-size: 0.8rem; color: var(--gold-light); font-weight: 700;">🎵 播放揭曉片段中，6 秒後自動繼續…</div>
+    </div>
+
+    <div class="section-title" style="margin-top: 20px;">即時戰況</div>
+    <ul class="score-list" id="live-scoreboard"></ul>
+  </div>
+
+  <!-- 畫面 4：最終結算 -->
+  <div id="view-finished" class="glass-card hidden">
+    <h2 style="text-align: center; color: var(--gold-light); margin: 2px 0 14px; font-size: 1.45rem; text-shadow: 0 2px 8px rgba(0,0,0,0.85);">🏆 金曲神耳 · 最終排行榜</h2>
+    <ul class="score-list" id="final-scoreboard"></ul>
+
+    <div class="section-title" style="margin-top: 22px;">📋 本局歌單與作答明細</div>
+    <div id="final-history-list"></div>
+
+    <div id="host-end-controls" class="hidden" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px;">
+      <button type="button" class="btn btn-secondary" onclick="resetToLobby()">⚙️ 回等待室重選規則</button>
+      <button type="button" class="btn btn-gold" onclick="startGame()">🔄 同規則再來一次</button>
+    </div>
+    <div id="guest-end-msg" class="hidden" style="text-align: center; color: var(--text-sub); font-size: 0.86rem; margin-top: 16px;">
+      ⏳ 等待房主選擇「再來一次」或「回等待室重新選擇規則」…
+    </div>
+  </div>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { SONGS } from "./songs.js";
+
+  // ==========================================
+  // 1. 填入你的 Firebase 設定 (與其他遊戲共用即可)
+  // ==========================================
+  const STANDALONE_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCE-05nCr0JTgFo-3J-7dvs3s_8HuIX4fc",
+    authDomain: "games-77f1c.firebaseapp.com",
+    projectId: "games-77f1c",
+    storageBucket: "games-77f1c.firebasestorage.app",
+    messagingSenderId: "135129495241",
+    appId: "1:135129495241:web:07af09e2460146d0b0ff18",
+    measurementId: "G-P3MFS84JF3"
+  };
+
+  const app = initializeApp(STANDALONE_FIREBASE_CONFIG);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // 統計 songs.js 歌手池
+  const artistCountMap = new Map();
+  SONGS.forEach(s => {
+    const a = (s.artist || "未知歌手").trim();
+    artistCountMap.set(a, (artistCountMap.get(a) || 0) + 1);
+  });
+  const ALL_ARTISTS = Array.from(artistCountMap.entries()).sort((a, b) => b[1] - a[1]);
+
+  document.getElementById("pool-count-hint").textContent =
+    `✅ 曲庫已載入：共 ${SONGS.length} 首歌・${ALL_ARTISTS.length} 位歌手`;
+
+  let currentUser = null;
+  let currentRoomCode = null;
+  let unsubscribeRoom = null;
+  let roomData = null;
+  let ytPlayer = null;
+  let isPlayerReady = false;
+
+  let clipStopTimer = null;
+  let ringAnimFrame = null;
+  let prepTimer = null;
+  let countdownInterval = null;
+  let revealTimerInterval = null;
+  let idleTimer = null;
+  let lastPlayStateKey = "";
+  let currentClipMaxPlaySec = 3;
+  let isPrepPhase = false;
+  let localMusicStartTimeMs = 0; // 本地音樂正式開播時間，用來精準計算耗時
+
+  let myExtendLevel = 0;
+
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 76; // 477.52
+
+  function showToast(msg) {
+    const el = document.getElementById("toast-msg");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  signInAnonymously(auth).then((cred) => {
+    currentUser = cred.user;
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomParam = urlParams.get("room");
+    if (roomParam) {
+      document.getElementById("join-code").value = roomParam.toUpperCase();
+    }
+  }).catch(err => {
+    alert("Firebase 連線失敗，請檢查 STANDALONE_FIREBASE_CONFIG：\n" + err.message);
+  });
+
+  function initYouTubePlayer() {
+    if (ytPlayer || !window.YT || !window.YT.Player) return;
+    ytPlayer = new YT.Player("yt-player", {
+      height: "180",
+      width: "320",
+      playerVars: { autoplay: 0, controls: 0, playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => {
+          isPlayerReady = true;
+          ytPlayer.setVolume(100);
+        },
+        onStateChange: (event) => {
+          if (event.data === YT.PlayerState.PLAYING) {
+            setTurntableActive(true);
+            const dur = currentClipMaxPlaySec;
+            const isReveal = roomData?.status === "round_end";
+            if (isReveal) {
+              document.getElementById("audio-status").textContent = "🔊 揭曉重溫中";
+            } else {
+              const posLabel = roomData?.clipPosition === "random" ? "隨機片段" : "副歌";
+              document.getElementById("audio-status").textContent = `🔊 ${posLabel}播放中（${dur} 秒）`;
+            }
+
+            startVinylRingProgress(dur, isReveal);
+            clearTimeout(clipStopTimer);
+            clipStopTimer = setTimeout(() => {
+              pauseAudioOnly();
+              if (roomData?.status === "round_end") {
+                document.getElementById("audio-status").textContent = "⏸ 揭曉片段播畢";
+              } else {
+                document.getElementById("audio-status").textContent = `⏸ ${dur} 秒片段播畢（點擊黑膠重播）`;
+              }
+            }, dur * 1000);
+          } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+            setTurntableActive(false);
+            resetVinylRingProgress();
+          }
+        },
+        onError: async (event) => {
+          setTurntableActive(false);
+          resetVinylRingProgress();
+          if (roomData && roomData.hostId === currentUser?.uid && roomData.status === "playing") {
+            document.getElementById("audio-status").textContent = "⚠️ 此首版權受限，自動更換曲目…";
+            await replaceBrokenSong();
+          } else {
+            document.getElementById("audio-status").textContent = `⚠️ 播放受限 (碼 ${event.data})，點擊黑膠重試`;
+          }
+        }
+      }
+    });
+  }
+
+  window.onYouTubeIframeAPIReady = initYouTubePlayer;
+  if (window.YT && window.YT.Player) initYouTubePlayer();
+
+  // 環繞黑膠唱片的圓形播放跑條動畫
+  function startVinylRingProgress(durationSec, isRevealMode = false) {
+    cancelAnimationFrame(ringAnimFrame);
+    const circle = document.getElementById("clip-ring-circle");
+    circle.classList.toggle("reveal-mode", isRevealMode);
+    const startMs = performance.now();
+    const totalMs = durationSec * 1000;
+
+    function tick(now) {
+      const progress = Math.min(1, (now - startMs) / totalMs);
+      circle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+      if (progress < 1) {
+        ringAnimFrame = requestAnimationFrame(tick);
+      }
+    }
+    ringAnimFrame = requestAnimationFrame(tick);
+  }
+
+  function resetVinylRingProgress() {
+    cancelAnimationFrame(ringAnimFrame);
+    const circle = document.getElementById("clip-ring-circle");
+    if (circle) circle.style.strokeDashoffset = RING_CIRCUMFERENCE;
+  }
+
+  function setTurntableActive(active) {
+    document.getElementById("vinyl-disc").classList.toggle("spinning", active);
+    document.getElementById("tonearm").classList.toggle("engaged", active);
+  }
+
+  function setVinylCenterArtwork(ytIdOrNull) {
+    const core = document.getElementById("vinyl-core");
+    const qmark = document.getElementById("vinyl-qmark");
+    if (ytIdOrNull) {
+      core.style.backgroundImage = `url("https://i.ytimg.com/vi/${ytIdOrNull}/hqdefault.jpg")`;
+      qmark.classList.add("hidden");
+    } else {
+      core.style.backgroundImage = "";
+      qmark.classList.remove("hidden");
+    }
+  }
+
+  function getMyAllowedSeconds() {
+    const base = Number(roomData?.clipDuration || 3);
+    return Number((base * (myExtendLevel + 1)).toFixed(1));
+  }
+
+  function getMyExtendMultiplier() {
+    return Number(Math.pow(0.6, myExtendLevel).toFixed(2));
+  }
+
+  function playSongSegment(ytId, startSec, durationSec) {
+    currentClipMaxPlaySec = durationSec;
+    clearTimeout(clipStopTimer);
+    resetVinylRingProgress();
+    document.getElementById("audio-status").textContent = "⏳ 載入音軌中…";
+
+    if (!isPlayerReady || !ytPlayer || typeof ytPlayer.loadVideoById !== "function") {
+      initYouTubePlayer();
+      setTimeout(() => {
+        if (roomData && ["playing", "round_end"].includes(roomData.status)) {
+          playSongSegment(ytId, startSec, durationSec);
+        }
+      }, 300);
+      return;
+    }
+
+    ytPlayer.unMute();
+    ytPlayer.setVolume(100);
+    ytPlayer.loadVideoById({ videoId: ytId, startSeconds: startSec });
+    ytPlayer.playVideo();
+  }
+
+  function pauseAudioOnly() {
+    clearTimeout(clipStopTimer);
+    setTurntableActive(false);
+    resetVinylRingProgress();
+    if (isPlayerReady && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+      ytPlayer.pauseVideo();
+    }
+  }
+
+  function clearAllTimers() {
+    clearTimeout(clipStopTimer);
+    clearInterval(prepTimer);
+    clearInterval(countdownInterval);
+    clearInterval(revealTimerInterval);
+    resetVinylRingProgress();
+  }
+
+  window.handleVinylClick = function () {
+    if (!roomData?.currentSong) return;
+    if (roomData.status === "playing") {
+      if (isPrepPhase) return;
+      playSongSegment(roomData.currentSong.ytId, roomData.currentSong.start, getMyAllowedSeconds());
+    } else if (roomData.status === "round_end") {
+      playSongSegment(roomData.currentSong.ytId, roomData.currentSong.start, 6);
+    }
+  };
+
+  window.extendClipAllowance = function () {
+    if (isPrepPhase || myExtendLevel >= 2) return;
+    myExtendLevel += 1;
+    updatePersonalAudioUI();
+    if (roomData?.currentSong) {
+      playSongSegment(roomData.currentSong.ytId, roomData.currentSong.start, getMyAllowedSeconds());
+    }
+  };
+
+  function updatePersonalAudioUI() {
+    const allowSec = getMyAllowedSeconds();
+    const btnExtend = document.getElementById("btn-extend");
+    if (isPrepPhase) {
+      btnExtend.disabled = true;
+      btnExtend.innerHTML = `➕ 加聽 1 倍（目前 ${allowSec}s → 倍率 0.6×）`;
+    } else if (myExtendLevel >= 2) {
+      btnExtend.disabled = true;
+      btnExtend.textContent = `已達最大加聽上限（目前 ${allowSec}s · 0.36×）`;
+    } else {
+      btnExtend.disabled = false;
+      const nextSec = Number((Number(roomData?.clipDuration || 3) * (myExtendLevel + 2)).toFixed(1));
+      const nextMult = Number(Math.pow(0.6, myExtendLevel + 1).toFixed(2));
+      btnExtend.textContent = `➕ 加聽 1 倍（延長至 ${nextSec}s → 倍率 ${nextMult}×）`;
+    }
+  }
+
+  async function replaceBrokenSong() {
+    const pool = getFilteredSongs(roomData.selectedArtists);
+    const usedIds = new Set(roomData.songQueue);
+    const candidates = pool.filter(s => !usedIds.has(s.id));
+    if (candidates.length === 0) return;
+
+    const replacement = candidates[Math.floor(Math.random() * candidates.length)];
+    const newQueue = [...roomData.songQueue];
+    newQueue[roomData.currentRound - 1] = replacement.id;
+
+    await updateDoc(doc(db, "song_rooms", currentRoomCode), {
+      songQueue: newQueue,
+      roundStartTime: serverTimestamp(),
+      currentSong: buildQuestionPayload(replacement, roomData.answerMode, roomData.clipPosition)
+    });
+  }
+
+  function generateRoomCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
+  window.createRoom = async function () {
+    if (SONGS.length < 4) return alert("songs.js 曲庫數量過少！");
+    const name = document.getElementById("player-name").value.trim() || "房主";
+    if (!currentUser) return alert("連線初始化中，請稍候");
+
+    if (isPlayerReady && ytPlayer) { ytPlayer.playVideo(); ytPlayer.pauseVideo(); }
+
+    const code = generateRoomCode();
+    const allArtistNames = ALL_ARTISTS.map(([a]) => a);
+
+    await setDoc(doc(db, "song_rooms", code), {
+      hostId: currentUser.uid,
+      targetRounds: 10,
+      clipDuration: 3,
+      clipPosition: "chorus",
+      answerTimeLimit: 20,
+      answerMode: "choice_4",
+      selectedArtists: allArtistNames,
+      status: "waiting",
+      totalRounds: 10,
+      currentRound: 0,
+      songQueue: [],
+      roundHistory: [],
+      currentSong: null,
+      answerReveal: null,
+      players: {
+        [currentUser.uid]: {
+          name,
+          score: 0,
+          answeredRound: 0,
+          selectedOption: null,
+          isCorrect: false,
+          isFuzzy: false,
+          answerTimeSec: 0,
+          answeredAtMs: 0,
+          roundBasePoints: 0,
+          roundTotalPoints: 0,
+          firstBonus: 0
+        }
+      }
+    });
+
+    enterRoom(code);
+  };
+
+  window.joinRoom = async function () {
+    const name = document.getElementById("player-name").value.trim() || "玩家";
+    const code = document.getElementById("join-code").value.trim().toUpperCase();
+    if (code.length !== 4) return showToast("⚠️ 請輸入 4 碼房號");
+    if (!currentUser) return showToast("連線初始化中，請稍候");
+
+    if (isPlayerReady && ytPlayer) { ytPlayer.playVideo(); ytPlayer.pauseVideo(); }
+
+    const roomRef = doc(db, "song_rooms", code);
+    const snap = await getDoc(roomRef);
+    if (!snap.exists()) return showToast("❌ 找不到此房間，請確認房號");
+
+    await updateDoc(roomRef, {
+      [`players.${currentUser.uid}`]: {
+        name,
+        score: 0,
+        answeredRound: 0,
+        selectedOption: null,
+        isCorrect: false,
+        isFuzzy: false,
+        answerTimeSec: 0,
+        answeredAtMs: 0,
+        roundBasePoints: 0,
+        roundTotalPoints: 0,
+        firstBonus: 0
+      }
+    });
+
+    enterRoom(code);
+  };
+
+  function enterRoom(code) {
+    currentRoomCode = code;
+    const shareUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
+    window.history.replaceState({}, "", `?room=${code}`);
+    document.getElementById("display-room-code").textContent = code;
+    document.getElementById("share-url-hint").textContent = shareUrl;
+    subscribeToRoom();
+    resetIdleTimer();
+  }
+
+  window.copyRoomLink = function () {
+    const url = `${window.location.origin}${window.location.pathname}?room=${currentRoomCode}`;
+    navigator.clipboard?.writeText(url);
+    showToast("✅ 已複製房間邀請連結");
+  };
+
+  function subscribeToRoom() {
+    if (unsubscribeRoom) unsubscribeRoom();
+    unsubscribeRoom = onSnapshot(doc(db, "song_rooms", currentRoomCode), (snap) => {
+      if (!snap.exists()) return;
+      roomData = snap.data();
+      renderRoomState();
+    });
+  }
+
+  window.updateSetting = async function (field, value) {
+    if (!currentRoomCode || roomData?.hostId !== currentUser?.uid) return;
+    await updateDoc(doc(db, "song_rooms", currentRoomCode), { [field]: value });
+  };
+
+  window.toggleArtistChip = async function (artistName) {
+    if (roomData?.hostId !== currentUser?.uid) return;
+    const currentSet = new Set(roomData.selectedArtists || []);
+    if (currentSet.has(artistName)) currentSet.delete(artistName);
+    else currentSet.add(artistName);
+    await updateDoc(doc(db, "song_rooms", currentRoomCode), {
+      selectedArtists: Array.from(currentSet)
+    });
+  };
+
+  window.toggleAllArtists = async function (selectAll) {
+    if (roomData?.hostId !== currentUser?.uid) return;
+    const nextList = selectAll ? ALL_ARTISTS.map(([a]) => a) : [];
+    await updateDoc(doc(db, "song_rooms", currentRoomCode), { selectedArtists: nextList });
+  };
+
+  function getFilteredSongs(selectedArtists) {
+    const set = new Set(selectedArtists || []);
+    return SONGS.filter(s => set.has((s.artist || "未知歌手").trim()));
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // 獎牌排名徽章產生器
+  function renderRankBadge(idx) {
+    if (idx === 0) return `<span class="rank-pill rank-1">🥇 1</span>`;
+    if (idx === 1) return `<span class="rank-pill rank-2">🥈 2</span>`;
+    if (idx === 2) return `<span class="rank-pill rank-3">🥉 3</span>`;
+    return `<span class="rank-pill rank-other">${idx + 1}</span>`;
+  }
+
+  function renderRoomState() {
+    const isHost = roomData.hostId === currentUser.uid;
+    const playersObj = roomData.players || {};
+    const playerEntries = Object.entries(playersObj);
+
+    document.getElementById("view-lobby").classList.add("hidden");
+    document.getElementById("view-waiting").classList.toggle("hidden", roomData.status !== "waiting");
+    document.getElementById("view-game").classList.toggle("hidden", !["playing", "round_end"].includes(roomData.status));
+    document.getElementById("view-finished").classList.toggle("hidden", roomData.status !== "finished");
+
+    // 1. 等待室
+    if (roomData.status === "waiting") {
+      pauseAudioOnly();
+      clearAllTimers();
+      lastPlayStateKey = "";
+      isPrepPhase = false;
+      setVinylCenterArtwork(null);
+
+      document.getElementById("host-controls").classList.toggle("hidden", !isHost);
+      document.getElementById("guest-waiting-msg").classList.toggle("hidden", isHost);
+
+      const targetR = Number(roomData.targetRounds || 10);
+      document.querySelectorAll("#seg-rounds .seg-item").forEach(b =>
+        b.classList.toggle("active", Number(b.dataset.val) === targetR)
+      );
+      document.querySelectorAll("#seg-clip .seg-item").forEach(b =>
+        b.classList.toggle("active", Number(b.dataset.val) === Number(roomData.clipDuration))
+      );
+      document.querySelectorAll("#seg-pos .seg-item").forEach(b =>
+        b.classList.toggle("active", b.dataset.val === (roomData.clipPosition || "chorus"))
+      );
+      document.querySelectorAll("#seg-time .seg-item").forEach(b =>
+        b.classList.toggle("active", Number(b.dataset.val) === Number(roomData.answerTimeLimit))
+      );
+      document.querySelectorAll("#seg-mode .seg-item").forEach(b =>
+        b.classList.toggle("active", b.dataset.val === roomData.answerMode)
+      );
+
+      const selectedSet = new Set(roomData.selectedArtists || []);
+      const filteredPool = getFilteredSongs(roomData.selectedArtists);
+      document.getElementById("host-artist-pool").innerHTML = ALL_ARTISTS.map(([artist, count]) => {
+        const active = selectedSet.has(artist);
+        return `<span class="chip ${active ? "selected" : ""}" onclick="toggleArtistChip('${artist.replace(/'/g, "\\'")}')">${escapeHtml(artist)} (${count})</span>`;
+      }).join("");
+
+      const actualRounds = Math.min(targetR, filteredPool.length);
+      const startBtn = document.getElementById("btn-start-game");
+      if (filteredPool.length === 0) {
+        startBtn.disabled = true;
+        startBtn.textContent = "請至少勾選 1 位歌手";
+      } else {
+        startBtn.disabled = false;
+        startBtn.textContent = `開始對戰（共 ${actualRounds} 題 / 曲庫 ${filteredPool.length} 首）`;
+      }
+
+      const modeNames = { choice_4: "四選一", choice_6: "六選一", choice_9: "九選一", typing: "打字搶答（容許2錯字）" };
+      const posLabel = roomData.clipPosition === "random" ? "隨機片段" : "副歌高潮";
+      const timeLabel = roomData.answerTimeLimit === 0 ? "不限時" : `${roomData.answerTimeLimit} 秒`;
+      document.getElementById("guest-rules-summary").innerHTML =
+        `• 對戰題數：<b>${actualRounds} 題</b> | 作答模式：<b>${modeNames[roomData.answerMode] || "四選一"}</b><br>` +
+        `• 片段設定：<b>${roomData.clipDuration} 秒（${posLabel}）</b> | 答題時限：<b>${timeLabel}</b><br>` +
+        `• 入選歌手：<b>${selectedSet.size} 位</b>（共 ${filteredPool.length} 首）`;
+
+      document.getElementById("waiting-players").innerHTML = playerEntries
+        .map(([uid, p]) => `<li><span>${escapeHtml(p.name)} ${uid === roomData.hostId ? "👑" : ""}</span><span style="color: var(--green); font-weight: 700;">已就緒</span></li>`)
+        .join("");
+    }
+
+    // 2. 作答進行中
+    if (roomData.status === "playing") {
+      document.getElementById("round-indicator").textContent = `第 ${roomData.currentRound} / ${roomData.totalRounds} 題`;
+      document.getElementById("reveal-area").classList.add("hidden");
+      document.getElementById("btn-extend").classList.remove("hidden");
+      document.getElementById("vinyl-tap-hint").classList.remove("hidden");
+      setVinylCenterArtwork(null);
+
+      const playKey = `playing_${roomData.currentRound}_${roomData.currentSong?.ytId}_${roomData.currentSong?.start}`;
+      if (lastPlayStateKey !== playKey && roomData.currentSong) {
+        lastPlayStateKey = playKey;
+        myExtendLevel = 0;
+        startThreeSecondPrepAndPlay();
+      }
+
+      const myData = playersObj[currentUser.uid];
+      const hasAnswered = myData && myData.answeredRound === roomData.currentRound;
+      const isTyping = roomData.answerMode === "typing";
+
+      document.getElementById("prompt-instruction").textContent = isTyping
+        ? "輸入完整歌名（4字以上容許2錯字）"
+        : "選出正確歌名";
+
+      document.getElementById("options-container").classList.toggle("hidden", isTyping);
+      document.getElementById("typing-container").classList.toggle("hidden", !isTyping);
+
+      if (isTyping) {
+        const inputEl = document.getElementById("typing-input");
+        const submitBtn = document.getElementById("btn-submit-typing");
+        const skipBtn = document.getElementById("btn-skip-typing");
+        const clearBtn = document.getElementById("btn-clear-typing");
+        const lockInput = hasAnswered || isPrepPhase;
+        inputEl.disabled = lockInput;
+        submitBtn.disabled = lockInput;
+        skipBtn.disabled = lockInput;
+        clearBtn.disabled = lockInput;
+        if (!hasAnswered && inputEl.dataset.round !== String(roomData.currentRound)) {
+          inputEl.value = "";
+          inputEl.dataset.round = String(roomData.currentRound);
+        }
+      } else {
+        const gridClass = roomData.answerMode === "choice_9" ? "g-9" : (roomData.answerMode === "choice_6" ? "g-6" : "g-4");
+        const optContainer = document.getElementById("options-container");
+        optContainer.className = `options-wrap ${gridClass}`;
+        optContainer.innerHTML = roomData.currentSong.options.map((opt) => {
+          const isSelected = hasAnswered && myData.selectedOption === opt;
+          const disabledAttr = (hasAnswered || isPrepPhase) ? "disabled" : "";
+          return `<button class="opt-card ${isSelected ? "selected" : ""}"
+                    ${disabledAttr}
+                    onclick="submitChoiceAnswer('${opt.replace(/'/g, "\\'")}')">${escapeHtml(opt)}</button>`;
+        }).join("");
+      }
+
+      if (isHost) {
+        const allAnswered = playerEntries.every(([, p]) => p.answeredRound === roomData.currentRound);
+        if (allAnswered && playerEntries.length > 0) {
+          revealRoundAnswer();
+        }
+      }
+    }
+
+    // 3. 公布解答
+    if (roomData.status === "round_end") {
+      clearInterval(prepTimer);
+      clearInterval(countdownInterval);
+      isPrepPhase = false;
+      document.getElementById("prep-banner").classList.add("hidden");
+      document.getElementById("btn-extend").classList.add("hidden");
+
+      const revealPlayKey = `reveal_${roomData.currentRound}_${roomData.currentSong?.ytId}`;
+      if (lastPlayStateKey !== revealPlayKey && roomData.currentSong) {
+        lastPlayStateKey = revealPlayKey;
+        setVinylCenterArtwork(roomData.currentSong.ytId);
+        playSongSegment(roomData.currentSong.ytId, roomData.currentSong.start, 6);
+        startSixSecondRevealCountdown(isHost);
+      }
+
+      document.getElementById("reveal-area").classList.remove("hidden");
+      document.getElementById("reveal-title").textContent = roomData.answerReveal.title;
+      document.getElementById("reveal-artist").textContent = `演唱：${roomData.answerReveal.artist}`;
+
+      if (roomData.answerMode !== "typing") {
+        const myData = playersObj[currentUser.uid];
+        const correctTitle = roomData.answerReveal.title;
+        document.getElementById("options-container").innerHTML = roomData.currentSong.options.map((opt) => {
+          let cls = "";
+          if (opt === correctTitle) cls = "correct";
+          else if (myData && myData.selectedOption === opt) cls = "wrong";
+          return `<button class="opt-card ${cls}" disabled>${escapeHtml(opt)}</button>`;
+        }).join("");
+      }
+    }
+
+    // 更新即時戰況列表（含獎牌徽章 + 本題耗時與得分 + 首殺加分標示）
+    const sortedPlayers = [...playerEntries].sort((a, b) => b[1].score - a[1].score);
+    document.getElementById("live-scoreboard").innerHTML = sortedPlayers.map(([uid, p], idx) => {
+      const rankHtml = renderRankBadge(idx);
+      const topClass = idx === 0 && p.score > 0 ? "top-1" : "";
+
+      if (roomData.status === "playing") {
+        const statusText = p.answeredRound === roomData.currentRound
+          ? "✅ 已作答"
+          : (isPrepPhase ? "👀 看選項中" : "⏳ 聽歌中");
+        return `
+          <li class="${topClass}">
+            <div style="display: flex; align-items: center;">
+              ${rankHtml}
+              <span style="font-weight: 700;">${escapeHtml(p.name)}</span>
+            </div>
+            <span style="font-size: 0.85rem; color: var(--text-sub);">${statusText}</span>
+          </li>`;
+      } else {
+        // round_end 揭曉狀態：顯示本題耗時與加幾分
+        const answeredThisRound = p.answeredRound === roomData.currentRound;
+        const guessText = answeredThisRound ? escapeHtml(p.selectedOption || "未填寫") : "未作答";
+        const isSkipped = p.selectedOption === "（跳過）";
+        const mark = !answeredThisRound ? "⌛" : (p.isCorrect ? "⭕" : (isSkipped ? "🏳️" : "❌"));
+        const fuzzyBadge = (answeredThisRound && p.isCorrect && p.isFuzzy) ? `<span class="fuzzy-tag">容錯通過</span>` : "";
+        const bonusBadge = (answeredThisRound && p.isCorrect && p.firstBonus > 0)
+          ? `<span class="bonus-tag">👑 先答 +${p.firstBonus}</span>`
+          : "";
+        const guessColor = !answeredThisRound || isSkipped
+          ? "var(--text-sub)"
+          : (p.isCorrect ? "var(--green)" : "#ff8a9e");
+
+        const timeAndGain = !answeredThisRound
+          ? "未作答 · +0 分"
+          : (p.isCorrect
+              ? `⚡ ${p.answerTimeSec}s 答對 · +${p.roundTotalPoints} 分`
+              : `${p.answerTimeSec}s 作答 · +0 分`);
+        const gainColor = (answeredThisRound && p.isCorrect) ? "var(--gold-bright)" : "var(--text-dim)";
+
+        return `
+          <li class="${topClass}">
+            <div style="display: flex; align-items: center;">
+              ${rankHtml}
+              <div style="display: flex; flex-direction: column; gap: 3px;">
+                <span style="font-weight: 700;">${escapeHtml(p.name)}${bonusBadge}</span>
+                <span style="font-size: 0.82rem; color: ${guessColor};">${mark} 猜：${guessText}${fuzzyBadge}</span>
+                <span style="font-size: 0.76rem; color: ${gainColor}; font-weight: 700;">${timeAndGain}</span>
+              </div>
+            </div>
+            <span style="font-weight: 900; color: var(--gold-light); font-size: 1rem;">${p.score} 分</span>
+          </li>`;
+      }
+    }).join("");
+
+    // 4. 最終結算
+    if (roomData.status === "finished") {
+      pauseAudioOnly();
+      clearAllTimers();
+
+      document.getElementById("final-scoreboard").innerHTML = sortedPlayers.map(([uid, p], idx) => `
+        <li class="${idx === 0 && p.score > 0 ? "top-1" : ""}">
+          <div style="display: flex; align-items: center;">
+            ${renderRankBadge(idx)}
+            <span style="font-weight: 800;">${escapeHtml(p.name)}</span>
+          </div>
+          <span style="color: var(--gold-bright); font-weight: 900; font-size: 1.05rem;">${p.score} 分</span>
+        </li>`).join("");
+
+      const historyList = roomData.roundHistory || [];
+      document.getElementById("final-history-list").innerHTML = historyList.map((item) => {
+        const rowsHtml = Object.entries(item.records || {}).map(([uid, rec]) => {
+          const icon = rec.isCorrect ? "⭕" : (rec.guess === "（跳過）" ? "🏳️" : "❌");
+          const fuzzyBadge = (rec.isCorrect && rec.isFuzzy) ? `<span class="fuzzy-tag">容錯通過</span>` : "";
+          const timeInfo = rec.answered
+            ? ` (${rec.timeSec}s${rec.isCorrect ? ` · +${rec.points}` : ""})`
+            : "";
+          const color = rec.isCorrect ? "var(--green)" : "#ff8a9e";
+          return `
+            <div style="display: flex; justify-content: space-between; font-size: 0.84rem; padding: 3px 0;">
+              <span style="color: #d4d4dc;">${escapeHtml(rec.name)}</span>
+              <span style="color: ${color}; font-weight: 600;">${icon} ${escapeHtml(rec.guess)}${fuzzyBadge}<span style="color: var(--text-sub); font-weight: 500;">${timeInfo}</span></span>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="summary-card">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle);">
+              <span style="font-weight: 800; color: #fff;">第 ${item.round} 題 · ${escapeHtml(item.title)}</span>
+              <span style="font-size: 0.8rem; color: var(--text-sub);">${escapeHtml(item.artist)}</span>
+            </div>
+            ${rowsHtml}
+          </div>`;
+      }).join("");
+
+      document.getElementById("host-end-controls").classList.toggle("hidden", !isHost);
+      document.getElementById("guest-end-msg").classList.toggle("hidden", isHost);
+    }
+  }
+
+  function startThreeSecondPrepAndPlay() {
+    clearAllTimers();
+    pauseAudioOnly();
+    isPrepPhase = true;
+    updatePersonalAudioUI();
+
+    const prepBanner = document.getElementById("prep-banner");
+    const prepSecNum = document.getElementById("prep-sec-num");
+    const bar = document.getElementById("timer-bar");
+    const countdownText = document.getElementById("countdown-text");
+
+    prepBanner.classList.remove("hidden");
+    bar.className = "progress-fill prep";
+    bar.style.width = "100%";
+    document.getElementById("audio-status").textContent = "👀 預備時間…";
+
+    const prepDuration = 3.0;
+    const prepStart = Date.now();
+
+    prepTimer = setInterval(() => {
+      const elapsed = (Date.now() - prepStart) / 1000;
+      const remain = Math.max(0, prepDuration - elapsed);
+      const ceilSec = Math.ceil(remain);
+
+      prepSecNum.textContent = ceilSec;
+      countdownText.textContent = `預備 ${ceilSec}s`;
+      bar.style.width = `${(remain / prepDuration) * 100}%`;
+
+      if (remain <= 0) {
+        clearInterval(prepTimer);
+        isPrepPhase = false;
+        localMusicStartTimeMs = Date.now();
+        prepBanner.classList.add("hidden");
+        updatePersonalAudioUI();
+
+        renderRoomState();
+        if (roomData?.answerMode === "typing") {
+          document.getElementById("typing-input")?.focus();
+        }
+
+        startRoundCountdown();
+        if (roomData?.currentSong) {
+          playSongSegment(roomData.currentSong.ytId, roomData.currentSong.start, getMyAllowedSeconds());
+        }
+      }
+    }, 80);
+  }
+
+  function startSixSecondRevealCountdown(isHost) {
+    clearInterval(revealTimerInterval);
+    const bar = document.getElementById("timer-bar");
+    const text = document.getElementById("countdown-text");
+    const autoHint = document.getElementById("reveal-auto-hint");
+    const isLast = roomData.currentRound >= roomData.totalRounds;
+    const nextLabel = isLast ? "進入最終排行榜" : "進入下一題";
+
+    bar.className = "progress-fill reveal";
+    bar.style.width = "100%";
+
+    const revealDuration = 6.0;
+    const revealStart = Date.now();
+
+    revealTimerInterval = setInterval(() => {
+      const elapsed = (Date.now() - revealStart) / 1000;
+      const remain = Math.max(0, revealDuration - elapsed);
+      const ceilSec = Math.ceil(remain);
+
+      bar.style.width = `${(remain / revealDuration) * 100}%`;
+      text.textContent = `揭曉 ${ceilSec}s`;
+      autoHint.textContent = `🎵 播放揭曉片段中，${ceilSec} 秒後自動${nextLabel}…`;
+
+      if (remain <= 0) {
+        clearInterval(revealTimerInterval);
+        if (isHost && roomData?.status === "round_end") {
+          advanceToNextRoundOrFinish();
+        }
+      }
+    }, 80);
+  }
+
+  function startRoundCountdown() {
+    clearInterval(countdownInterval);
+    const limit = Number(roomData.answerTimeLimit || 0);
+    const bar = document.getElementById("timer-bar");
+    const text = document.getElementById("countdown-text");
+
+    if (limit === 0) {
+      bar.style.width = "100%";
+      bar.className = "progress-fill unlimited";
+      text.textContent = "∞ 不限時作答";
+      return;
+    }
+
+    bar.className = "progress-fill";
+    const startTime = Date.now();
+
+    countdownInterval = setInterval(() => {
+      const elapsed = (Date.now() - startTime) / 1000;
+      const remain = Math.max(0, limit - elapsed);
+      const pct = (remain / limit) * 100;
+
+      bar.style.width = `${pct}%`;
+      bar.classList.toggle("urgent", remain <= 5);
+      text.textContent = `剩餘 ${Math.ceil(remain)}s`;
+
+      if (remain <= 0) {
+        clearInterval(countdownInterval);
+        if (roomData?.hostId === currentUser?.uid && roomData?.status === "playing") {
+          revealRoundAnswer();
+        }
+      }
+    }, 100);
+  }
+
+  function getClipStartSeconds(targetSong, clipPosition) {
+    if (clipPosition === "random") {
+      const maxStart = targetSong.duration ? Math.max(20, targetSong.duration - 25) : 165;
+      return Math.floor(15 + Math.random() * (maxStart - 15));
+    }
+    return Number(targetSong.start ?? 60);
+  }
+
+  window.startGame = async function () {
+    const filtered = getFilteredSongs(roomData.selectedArtists);
+    if (filtered.length === 0) return;
+
+    const targetR = Number(roomData.targetRounds || 10);
+    const totalRounds = Math.min(targetR, filtered.length);
+    const shuffled = [...filtered].sort(() => Math.random() - 0.5).slice(0, totalRounds);
+    const queueIds = shuffled.map(s => s.id);
+    const firstSong = shuffled[0];
+
+    const resetPlayers = {};
+    Object.entries(roomData.players).forEach(([uid, p]) => {
+      resetPlayers[uid] = {
+        name: p.name,
+        score: 0,
+        answeredRound: 0,
+        selectedOption: null,
+        isCorrect: false,
+        isFuzzy: false,
+        answerTimeSec: 0,
+        answeredAtMs: 0,
+        roundBasePoints: 0,
+        roundTotalPoints: 0,
+        firstBonus: 0
+      };
+    });
+
+    await updateDoc(doc(db, "song_rooms", currentRoomCode), {
+      status: "playing",
+      totalRounds,
+      currentRound: 1,
+      songQueue: queueIds,
+      roundHistory: [],
+      roundStartTime: serverTimestamp(),
+      currentSong: buildQuestionPayload(firstSong, roomData.answerMode, roomData.clipPosition),
+      answerReveal: null,
+      players: resetPlayers
+    });
+  };
+
+  function buildQuestionPayload(targetSong, answerMode, clipPosition = "chorus") {
+    const startSec = getClipStartSeconds(targetSong, clipPosition);
+    if (answerMode === "typing") {
+      return { ytId: targetSong.ytId, start: startSec, options: [] };
+    }
+
+    const optionCount = answerMode === "choice_9" ? 9 : (answerMode === "choice_6" ? 6 : 4);
+    const selectedPool = getFilteredSongs(roomData.selectedArtists).filter(s => s.id !== targetSong.id);
+    const backupPool = SONGS.filter(s => s.id !== targetSong.id && !selectedPool.some(p => p.id === s.id));
+    const combined = [
+      ...selectedPool.sort(() => Math.random() - 0.5),
+      ...backupPool.sort(() => Math.random() - 0.5)
+    ];
+
+    const uniqueTitles = new Set([targetSong.title]);
+    for (const s of combined) {
+      if (uniqueTitles.size >= optionCount) break;
+      uniqueTitles.add(s.title);
+    }
+
+    const options = Array.from(uniqueTitles).sort(() => Math.random() - 0.5);
+    return {
+      ytId: targetSong.ytId,
+      start: startSec,
+      options
+    };
+  }
+
+  function normalizeTitle(str) {
+    return (str || "")
+      .toLowerCase()
+      .replace(/[\s\p{P}\p{S}]/gu, "");
+  }
+
+  function getEditDistance(a, b) {
+    if (a.length === 0) return b.length;
+    if (b.length === 0) return a.length;
+
+    const matrix = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j] + 1,
+          matrix[i][j - 1] + 1,
+          matrix[i - 1][j - 1] + cost
+        );
+      }
+    }
+    return matrix[a.length][b.length];
+  }
+
+  function evaluateTypingMatch(inputStr, targetStr) {
+    const normIn = normalizeTitle(inputStr);
+    const normTarget = normalizeTitle(targetStr);
+    if (!normIn || !normTarget) return { matched: false, fuzzy: false };
+    if (normIn === normTarget) return { matched: true, fuzzy: false };
+
+    const dist = getEditDistance(normIn, normTarget);
+    const maxAllowed = normTarget.length >= 4 ? 2 : (normTarget.length === 3 ? 1 : 0);
+    if (dist <= maxAllowed) {
+      return { matched: true, fuzzy: true };
+    }
+    return { matched: false, fuzzy: false };
+  }
+
+  window.clearTypingInput = function () {
+    const inputEl = document.getElementById("typing-input");
+    if (!inputEl.disabled) {
+      inputEl.value = "";
+      inputEl.focus();
+    }
+  };
+
+  window.submitChoiceAnswer = async function (chosenTitle) {
+    if (isPrepPhase) return;
+    const round = roomData.currentRound;
+    const songId = roomData.songQueue[round - 1];
+    const correctSong = SONGS.find(s => s.id === songId);
+    const isCorrect = chosenTitle === correctSong.title;
+    await recordAnswer(chosenTitle, isCorrect, false);
+  };
+
+  window.submitTypingAnswer = async function () {
+    if (isPrepPhase) return;
+    const rawInput = document.getElementById("typing-input").value.trim();
+    if (!rawInput) return;
+
+    const round = roomData.currentRound;
+    const songId = roomData.songQueue[round - 1];
+    const correctSong = SONGS.find(s => s.id === songId);
+
+    const validTargets = [correctSong.title, ...(correctSong.aliases || [])];
+    let matched = false;
+    let fuzzy = false;
+
+    for (const target of validTargets) {
+      const res = evaluateTypingMatch(rawInput, target);
+      if (res.matched) {
+        matched = true;
+        fuzzy = res.fuzzy;
+        if (!fuzzy) break;
+      }
+    }
+
+    await recordAnswer(rawInput, matched, fuzzy);
+  };
+
+  window.skipTypingAnswer = async function () {
+    if (isPrepPhase) return;
+    await recordAnswer("（跳過）", false, false);
+  };
+
+  document.getElementById("typing-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submitTypingAnswer();
+  });
+
+  async function recordAnswer(submittedText, isCorrect, isFuzzy = false) {
+    resetIdleTimer();
+    const round = roomData.currentRound;
+    const nowMs = Date.now();
+    const elapsedSec = localMusicStartTimeMs > 0
+      ? Number(Math.max(0.1, (nowMs - localMusicStartTimeMs) / 1000).toFixed(1))
+      : 1.0;
+
+    let baseGained = 0;
+
+    if (isCorrect) {
+      const modeBaseMap = { choice_4: 500, choice_6: 650, choice_9: 800, typing: 1000 };
+      const baseScore = modeBaseMap[roomData.answerMode] || 500;
+
+      const clipDur = Number(roomData.clipDuration || 3);
+      const diffMult = clipDur === 1.5 ? 1.5 : (clipDur === 3 ? 1.2 : 1.0);
+      const posMult = roomData.clipPosition === "random" ? 1.2 : 1.0;
+
+      const timeLimit = Number(roomData.answerTimeLimit || 0);
+      let speedBonus = 0;
+      if (timeLimit > 0) {
+        speedBonus = Math.max(0, Math.round(300 * (1 - elapsedSec / timeLimit)));
+      } else {
+        // 不限時模式：12 秒內依速度遞減給分，超過 12 秒保底 60 分
+        speedBonus = Math.max(60, Math.round(300 * (1 - elapsedSec / 15)));
+      }
+
+      const extendMult = getMyExtendMultiplier();
+      baseGained = Math.round((baseScore + speedBonus) * diffMult * posMult * extendMult);
+    }
+
+    const currentScore = roomData.players[currentUser.uid]?.score || 0;
+    await updateDoc(doc(db, "song_rooms", currentRoomCode), {
+      [`players.${currentUser.uid}.answeredRound`]: round,
+      [`players.${currentUser.uid}.selectedOption`]: submittedText,
+      [`players.${currentUser.uid}.isCorrect`]: isCorrect,
+      [`players.${currentUser.uid}.isFuzzy`]: isFuzzy,
+      [`players.${currentUser.uid}.answerTimeSec`]: elapsedSec,
+      [`players.${currentUser.uid}.answeredAtMs`]: nowMs,
+      [`players.${currentUser.uid}.roundBasePoints`]: baseGained,
+      [`players.${currentUser.uid}.roundTotalPoints`]: baseGained,
+      [`players.${currentUser.uid}.firstBonus`]: 0,
+      [`players.${currentUser.uid}.score`]: currentScore + baseGained
+    });
+  }
+
+  // 房主在揭曉時統一結算「先答對加分」並寫入戰績歷史
+  async function revealRoundAnswer() {
+    if (roomData.status !== "playing") return;
+    const round = roomData.currentRound;
+    const songId = roomData.songQueue[round - 1];
+    const correctSong = SONGS.find(s => s.id === songId);
+
+    const playersObj = roomData.players || {};
+    // 找出本題答對的玩家，依答題時間（耗時短優先、同秒數則比較時間戳）排序
+    const correctEntries = Object.entries(playersObj)
+      .filter(([, p]) => p.answeredRound === round && p.isCorrect)
+      .sort((a, b) => (a[1].answerTimeSec - b[1].answerTimeSec) || (a[1].answeredAtMs - b[1].answeredAtMs));
+
+    const bonusMap = {};
+    if (correctEntries.length >= 1) bonusMap[correctEntries[0][0]] = 150;
+    if (correctEntries.length >= 2) bonusMap[correctEntries[1][0]] = 75;
+
+    const playerUpdates = {};
+    const records = {};
+
+    Object.entries(playersObj).forEach(([uid, p]) => {
+      const answered = p.answeredRound === round;
+      const isCorrect = answered && Boolean(p.isCorrect);
+      const bonus = isCorrect ? (bonusMap[uid] || 0) : 0;
+      const roundTotal = isCorrect ? ((p.roundBasePoints || 0) + bonus) : 0;
+      const updatedScore = (p.score || 0) + bonus;
+
+      playerUpdates[`players.${uid}.firstBonus`] = bonus;
+      playerUpdates[`players.${uid}.roundTotalPoints`] = roundTotal;
+      playerUpdates[`players.${uid}.score`] = updatedScore;
+
+      records[uid] = {
+        name: p.name,
+        answered,
+        guess: answered ? (p.selectedOption || "未填寫") : "未作答",
+        isCorrect,
+        isFuzzy: answered ? Boolean(p.isFuzzy) : false,
+        timeSec: answered ? (p.answerTimeSec || 0) : 0,
+        points: roundTotal
+      };
+    });
+
+    const prevHistory = (roomData.roundHistory || []).filter(h => h.round !== round);
+    const nextHistory = [
+      ...prevHistory,
+      { round, title: correctSong.title, artist: correctSong.artist, records }
+    ];
+
+    await updateDoc(doc(db, "song_rooms", currentRoomCode), {
+      ...playerUpdates,
+      status: "round_end",
+      answerReveal: { title: correctSong.title, artist: correctSong.artist },
+      roundHistory: nextHistory
+    });
+  }
+
+  async function advanceToNextRoundOrFinish() {
+    if (roomData?.hostId !== currentUser?.uid) return;
+    const next = roomData.currentRound + 1;
+    if (next > roomData.totalRounds) {
+      await updateDoc(doc(db, "song_rooms", currentRoomCode), { status: "finished" });
+      return;
+    }
+
+    const nextSongId = roomData.songQueue[next - 1];
+    const nextSong = SONGS.find(s => s.id === nextSongId);
+    await updateDoc(doc(db, "song_rooms", currentRoomCode), {
+      status: "playing",
+      currentRound: next,
+      roundStartTime: serverTimestamp(),
+      currentSong: buildQuestionPayload(nextSong, roomData.answerMode, roomData.clipPosition),
+      answerReveal: null
+    });
+  }
+
+  window.resetToLobby = async function () {
+    await updateDoc(doc(db, "song_rooms", currentRoomCode), { status: "waiting" });
+  };
+
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      if (unsubscribeRoom && currentRoomCode) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+        document.getElementById("pause-banner").classList.remove("hidden");
+      }
+    }, 3 * 60 * 1000);
+  }
+
+  window.resumeConnection = function () {
+    document.getElementById("pause-banner").classList.add("hidden");
+    subscribeToRoom();
+    resetIdleTimer();
+  };
+
+  ["click", "touchstart", "keydown"].forEach(evt =>
+    window.addEventListener(evt, () => { if (unsubscribeRoom) resetIdleTimer(); })
+  );
+</script>
+</body>
+</html>
