@@ -24,6 +24,7 @@
       --green-bg: rgba(30, 215, 96, 0.2);
       --red: #ff4769;
       --red-bg: rgba(255, 71, 105, 0.2);
+      --card-overlay: linear-gradient(180deg, rgba(10, 10, 14, 0.55) 0%, rgba(10, 10, 14, 0.86) 100%);
     }
 
     * {
@@ -53,7 +54,6 @@
       z-index: 1;
     }
 
-    /* 頂部導覽列 */
     header {
       display: flex;
       justify-content: space-between;
@@ -110,7 +110,7 @@
       background: rgba(24, 25, 32, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: all 0.2s ease;
+      transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
     .back-link:hover {
       color: var(--gold-light);
@@ -118,9 +118,10 @@
       transform: translateY(-1px);
     }
 
-    /* 主卡片框框（四場景專屬背景照片） */
+    /* 主卡片框框（由預載腳本注入已解碼的 .jpeg 背景圖，避免重複請求卡頓） */
     .glass-card {
       background-color: #121218;
+      background-image: var(--card-overlay);
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -134,30 +135,9 @@
         inset 0 1px 0 rgba(255, 232, 179, 0.22);
       position: relative;
       overflow: hidden;
+      transform: translateZ(0);
     }
 
-    #view-lobby {
-      background-image:
-        linear-gradient(180deg, rgba(10, 10, 14, 0.56) 0%, rgba(10, 10, 14, 0.84) 100%),
-        url("./bg-lobby.jpg"), url("./bg-lobby.jpeg"), url("./bg-lobby.png"), url("./bg-lobby.JPG"), url("./bg-lobby.PNG");
-    }
-    #view-waiting {
-      background-image:
-        linear-gradient(180deg, rgba(10, 10, 14, 0.58) 0%, rgba(10, 10, 14, 0.86) 100%),
-        url("./bg-waiting.jpg"), url("./bg-waiting.jpeg"), url("./bg-waiting.png"), url("./bg-waiting.JPG"), url("./bg-waiting.PNG");
-    }
-    #view-game {
-      background-image:
-        linear-gradient(180deg, rgba(10, 10, 14, 0.52) 0%, rgba(10, 10, 14, 0.85) 100%),
-        url("./bg-battle.jpg"), url("./bg-battle.jpeg"), url("./bg-battle.png"), url("./bg-battle.JPG"), url("./bg-battle.PNG");
-    }
-    #view-finished {
-      background-image:
-        linear-gradient(180deg, rgba(10, 10, 14, 0.54) 0%, rgba(10, 10, 14, 0.86) 100%),
-        url("./bg-result.jpg"), url("./bg-result.jpeg"), url("./bg-result.png"), url("./bg-result.JPG"), url("./bg-result.PNG");
-    }
-
-    /* 頂部回合倒數光條 */
     .progress-track {
       position: absolute;
       top: 0;
@@ -213,7 +193,6 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
     }
 
-    /* 輸入框與右側一鍵清除鈕 */
     .input-wrap {
       position: relative;
       display: flex;
@@ -225,19 +204,18 @@
       padding: 14px 40px 14px 16px;
       border-radius: 14px;
       border: 1px solid rgba(255, 224, 158, 0.22);
-      background: rgba(10, 10, 14, 0.82);
-      backdrop-filter: blur(8px);
+      background: rgba(10, 10, 14, 0.84);
       color: #fff;
       font-size: 1rem;
       font-weight: 500;
       outline: none;
-      transition: 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
     }
     .input-field:focus {
       border-color: var(--gold);
       box-shadow: 0 0 0 3px var(--gold-glow), inset 0 2px 6px rgba(0, 0, 0, 0.55);
-      background: rgba(14, 14, 20, 0.94);
+      background: rgba(14, 14, 20, 0.95);
     }
 
     .clear-input-btn {
@@ -255,14 +233,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: 0.15s;
+      transition: background 0.15s, color 0.15s;
     }
     .clear-input-btn:hover {
       background: rgba(245, 176, 65, 0.35);
       color: #fff;
     }
 
-    /* 主行動鍵 */
     .btn {
       width: 100%;
       padding: 14px 18px;
@@ -271,7 +248,7 @@
       font-weight: 800;
       letter-spacing: 0.4px;
       cursor: pointer;
-      transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -305,8 +282,7 @@
     }
 
     .btn-secondary {
-      background: rgba(24, 25, 32, 0.84);
-      backdrop-filter: blur(8px);
+      background: rgba(24, 25, 32, 0.88);
       color: var(--text-main);
       border: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow:
@@ -315,7 +291,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
     .btn-secondary:hover:not(:disabled) {
-      background: rgba(38, 40, 50, 0.92);
+      background: rgba(38, 40, 50, 0.94);
       border-color: rgba(255, 255, 255, 0.32);
       transform: translateY(-1px);
     }
@@ -331,21 +307,19 @@
       box-shadow: none !important;
     }
 
-    /* 房號銘牌 */
     .room-banner {
-      background: rgba(14, 14, 20, 0.78);
-      backdrop-filter: blur(10px);
+      background: rgba(14, 14, 20, 0.84);
       border: 1px dashed rgba(245, 176, 65, 0.55);
       border-radius: 18px;
       padding: 16px;
       text-align: center;
       margin-bottom: 18px;
       cursor: pointer;
-      transition: 0.2s;
+      transition: border-color 0.2s, background 0.2s;
     }
     .room-banner:hover {
       border-color: var(--gold-bright);
-      background: rgba(22, 22, 30, 0.88);
+      background: rgba(22, 22, 30, 0.92);
     }
     .room-code-text {
       font-size: 2.5rem;
@@ -357,7 +331,6 @@
       padding-left: 10px;
     }
 
-    /* 規則分段選擇器 */
     .seg-grid {
       display: grid;
       gap: 8px;
@@ -372,13 +345,12 @@
       padding: 11px 6px;
       border-radius: 12px;
       background: var(--obsidian-dark);
-      backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 224, 158, 0.14);
       color: var(--text-sub);
       font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
       text-align: center;
       box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
     }
@@ -390,12 +362,12 @@
       margin-top: 2px;
     }
     .seg-item:hover {
-      background: rgba(28, 29, 38, 0.92);
+      background: rgba(28, 29, 38, 0.94);
       border-color: rgba(255, 224, 158, 0.34);
       color: #fff;
     }
     .seg-item.active {
-      background: linear-gradient(160deg, rgba(138, 82, 18, 0.65), rgba(48, 28, 8, 0.92));
+      background: linear-gradient(160deg, rgba(138, 82, 18, 0.68), rgba(48, 28, 8, 0.94));
       border-color: var(--gold-bright);
       color: var(--gold-light);
       box-shadow:
@@ -417,7 +389,6 @@
       box-shadow: 0 0 8px var(--gold-bright);
     }
 
-    /* 歌手標籤雲 */
     .artist-box {
       display: flex;
       flex-wrap: wrap;
@@ -425,8 +396,7 @@
       max-height: 145px;
       overflow-y: auto;
       padding: 12px;
-      background: rgba(10, 10, 14, 0.78);
-      backdrop-filter: blur(8px);
+      background: rgba(10, 10, 14, 0.82);
       border-radius: 14px;
       border: 1px solid var(--border-subtle);
       margin-bottom: 16px;
@@ -443,7 +413,7 @@
       background: var(--obsidian-dark);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--text-sub);
-      transition: all 0.15s ease;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
       user-select: none;
     }
     .chip:hover {
@@ -451,7 +421,7 @@
       color: #fff;
     }
     .chip.selected {
-      background: linear-gradient(145deg, rgba(138, 82, 18, 0.72), rgba(52, 30, 8, 0.92));
+      background: linear-gradient(145deg, rgba(138, 82, 18, 0.74), rgba(52, 30, 8, 0.94));
       border-color: var(--gold-bright);
       color: var(--gold-light);
       font-weight: 700;
@@ -466,9 +436,7 @@
       box-shadow: 0 0 6px var(--gold-bright);
     }
 
-    /* ==========================================
-       黑膠唱盤舞台 + 環繞唱片圓形播放進度跑條
-       ========================================== */
+    /* 黑膠唱盤舞台 + 環繞唱片圓形播放進度跑條 */
     .turntable-stage {
       display: flex;
       flex-direction: column;
@@ -490,7 +458,6 @@
     .turntable-unit:hover { transform: scale(1.03); }
     .turntable-unit:active { transform: scale(0.96); }
 
-    /* 環繞唱片的 SVG 圓形播放跑條 */
     .clip-ring-svg {
       position: absolute;
       width: 162px;
@@ -509,7 +476,7 @@
       stroke: var(--gold-bright);
       stroke-width: 4.5;
       stroke-linecap: round;
-      stroke-dasharray: 477.52; /* 2 * PI * 76 */
+      stroke-dasharray: 477.52;
       stroke-dashoffset: 477.52;
       filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.85));
       transition: stroke 0.25s ease;
@@ -519,7 +486,6 @@
       filter: drop-shadow(0 0 6px rgba(30, 215, 96, 0.85));
     }
 
-    /* 放大後的黑膠唱片 (144px) 與中央大圓標 (78px) */
     .vinyl {
       width: 144px;
       height: 144px;
@@ -534,7 +500,7 @@
       justify-content: center;
       animation: spin 4.2s linear infinite;
       animation-play-state: paused;
-      transition: box-shadow 0.4s ease;
+      will-change: transform;
       z-index: 1;
     }
 
@@ -584,7 +550,7 @@
       pointer-events: none;
       transform-origin: 38px 11px;
       transform: rotate(-24deg);
-      transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.4, 1);
+      transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.4, 1);
       z-index: 3;
     }
     .tonearm.engaged {
@@ -600,7 +566,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(14, 24, 38, 0.88);
+      background: rgba(14, 24, 38, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.55);
       color: #7dd3fc;
       padding: 5px 14px;
@@ -616,13 +582,11 @@
       50% { transform: scale(1.04); }
     }
 
-    /* 加聽延長鍵 */
     .extend-btn {
       width: 100%;
       padding: 11px 14px;
       border-radius: 13px;
-      background: linear-gradient(145deg, rgba(68, 42, 12, 0.88), rgba(28, 18, 7, 0.94));
-      backdrop-filter: blur(8px);
+      background: linear-gradient(145deg, rgba(68, 42, 12, 0.9), rgba(28, 18, 7, 0.95));
       border: 1px solid var(--gold);
       box-shadow:
         inset 0 0 0 2px rgba(245, 176, 65, 0.2),
@@ -632,16 +596,13 @@
       font-weight: 800;
       letter-spacing: 0.3px;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: transform 0.14s ease, border-color 0.14s ease;
       margin-bottom: 14px;
     }
     .extend-btn:hover:not(:disabled) {
-      background: linear-gradient(145deg, rgba(94, 58, 16, 0.95), rgba(40, 26, 10, 0.98));
+      background: linear-gradient(145deg, rgba(94, 58, 16, 0.96), rgba(40, 26, 10, 0.98));
       border-color: var(--gold-light);
       transform: translateY(-1px);
-      box-shadow:
-        inset 0 0 0 2px rgba(255, 224, 158, 0.3),
-        0 6px 18px var(--gold-glow);
     }
     .extend-btn:active:not(:disabled) {
       transform: translateY(1px);
@@ -652,7 +613,6 @@
       transform: none;
     }
 
-    /* 作答選項卡 */
     .options-wrap {
       display: grid;
       gap: 10px;
@@ -670,13 +630,12 @@
       padding: 15px 12px;
       border-radius: 14px;
       background: var(--obsidian-mid);
-      backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 224, 158, 0.18);
       color: var(--text-main);
       font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
       text-align: center;
       line-height: 1.35;
       word-break: break-word;
@@ -689,10 +648,6 @@
       transform: translateY(-2px);
       background: var(--obsidian-hover);
       border-color: var(--gold-bright);
-      box-shadow:
-        0 5px 0 rgba(6, 6, 10, 0.95),
-        0 10px 20px rgba(245, 176, 65, 0.24),
-        inset 0 1px 0 rgba(255, 232, 179, 0.22);
     }
     .opt-card:active:not(:disabled) {
       transform: translateY(2px);
@@ -701,7 +656,7 @@
         0 2px 6px rgba(0, 0, 0, 0.45);
     }
     .opt-card.selected {
-      background: linear-gradient(155deg, rgba(145, 86, 18, 0.72), rgba(45, 26, 8, 0.95));
+      background: linear-gradient(155deg, rgba(145, 86, 18, 0.76), rgba(45, 26, 8, 0.96));
       border-color: var(--gold-bright);
       box-shadow:
         0 0 18px var(--gold-glow),
@@ -709,13 +664,13 @@
       color: var(--gold-light);
     }
     .opt-card.correct {
-      background: linear-gradient(155deg, rgba(30, 215, 96, 0.35), rgba(12, 54, 28, 0.92));
+      background: linear-gradient(155deg, rgba(30, 215, 96, 0.38), rgba(12, 54, 28, 0.94));
       border-color: var(--green);
       color: #fff;
       box-shadow: 0 0 20px rgba(30, 215, 96, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
     .opt-card.wrong {
-      background: linear-gradient(155deg, rgba(255, 71, 105, 0.30), rgba(58, 14, 24, 0.92));
+      background: linear-gradient(155deg, rgba(255, 71, 105, 0.32), rgba(58, 14, 24, 0.94));
       border-color: var(--red);
       color: #ffb3c1;
       box-shadow: 0 0 14px rgba(255, 71, 105, 0.25);
@@ -725,16 +680,14 @@
       transform: none;
     }
 
-    /* 揭曉卡片 */
     .reveal-box {
       margin-top: 16px;
       padding: 18px;
       border-radius: 18px;
-      background: linear-gradient(160deg, rgba(22, 68, 38, 0.85), rgba(14, 14, 20, 0.94));
-      backdrop-filter: blur(10px);
+      background: linear-gradient(160deg, rgba(22, 68, 38, 0.88), rgba(14, 14, 20, 0.95));
       border: 1px solid rgba(30, 215, 96, 0.48);
       text-align: center;
-      animation: slideUp 0.25s ease-out;
+      animation: slideUp 0.22s ease-out;
     }
 
     @keyframes slideUp {
@@ -742,9 +695,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ==========================================
-       精美獎牌排名標示（取代 #1 #2）
-       ========================================== */
     .rank-pill {
       display: inline-flex;
       align-items: center;
@@ -793,8 +743,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 11px 14px;
-      background: rgba(12, 12, 16, 0.80);
-      backdrop-filter: blur(8px);
+      background: rgba(12, 12, 16, 0.84);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       margin-bottom: 8px;
@@ -802,13 +751,11 @@
     }
     .score-list li.top-1 {
       border-color: rgba(245, 176, 65, 0.45);
-      background: linear-gradient(90deg, rgba(64, 42, 12, 0.55), rgba(14, 14, 20, 0.85));
+      background: linear-gradient(90deg, rgba(64, 42, 12, 0.6), rgba(14, 14, 20, 0.88));
     }
 
-    /* 結算歌單明細 */
     .summary-card {
-      background: rgba(12, 12, 16, 0.80);
-      backdrop-filter: blur(8px);
+      background: rgba(12, 12, 16, 0.84);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 13px 15px;
@@ -849,13 +796,12 @@
 
     .hidden { display: none !important; }
 
-    /* Toast 浮動提示氣泡 */
     #toast-msg {
       position: fixed;
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: rgba(22, 22, 30, 0.95);
+      background: rgba(22, 22, 30, 0.96);
       border: 1px solid var(--gold-bright);
       color: var(--gold-light);
       padding: 10px 20px;
@@ -865,7 +811,7 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease;
       z-index: 1000;
     }
     #toast-msg.show {
@@ -962,7 +908,6 @@
     <div class="section-title">已連線玩家</div>
     <ul class="score-list" id="waiting-players" style="margin-bottom: 18px;"></ul>
 
-    <!-- 房主設定面板 -->
     <div id="host-controls" class="hidden" style="border-top: 1px solid var(--border-subtle); padding-top: 18px;">
       <div class="section-title">1. 對戰題數</div>
       <div class="seg-grid c-2" id="seg-rounds">
@@ -1012,8 +957,7 @@
       <button class="btn btn-gold" id="btn-start-game" onclick="startGame()">開始對戰</button>
     </div>
 
-    <!-- 房客同步預覽規則 -->
-    <div id="guest-waiting-msg" class="hidden" style="background: rgba(10,10,14,0.82); backdrop-filter: blur(8px); padding: 16px; border-radius: 16px; border: 1px solid var(--border-subtle); font-size: 0.88rem; line-height: 1.75;">
+    <div id="guest-waiting-msg" class="hidden" style="background: rgba(10,10,14,0.84); padding: 16px; border-radius: 16px; border: 1px solid var(--border-subtle); font-size: 0.88rem; line-height: 1.75;">
       <div style="color: var(--gold); font-weight: 800; margin-bottom: 4px;">📋 目前房間規則設定</div>
       <div id="guest-rules-summary">載入中…</div>
       <div style="color: var(--text-sub); margin-top: 8px; font-size: 0.82rem;">⏳ 等待房主確認規則並按下開始…</div>
@@ -1034,7 +978,6 @@
     <!-- 黑膠唱盤舞台 + 環繞圓形播放跑條 -->
     <div class="turntable-stage">
       <div class="turntable-unit" title="點擊黑膠唱片重播" onclick="handleVinylClick()">
-        <!-- 環繞唱片播放進度環 -->
         <svg class="clip-ring-svg" viewBox="0 0 162 162">
           <circle class="clip-ring-bg" cx="81" cy="81" r="76" />
           <circle class="clip-ring-progress" id="clip-ring-circle" cx="81" cy="81" r="76" />
@@ -1060,12 +1003,10 @@
       <div id="vinyl-tap-hint" style="font-size: 0.72rem; color: var(--text-sub); margin-top: 2px; text-shadow: 0 1px 4px rgba(0,0,0,0.9);">💿 點擊黑膠唱片重播</div>
     </div>
 
-    <!-- 策略加聽按鈕 -->
     <button type="button" class="extend-btn" id="btn-extend" onclick="extendClipAllowance()">
       ➕ 加聽 1 倍長度（目前 <span id="current-allow-sec">3</span>s → 倍率降為 0.6×）
     </button>
 
-    <!-- 作答區 -->
     <div id="question-area">
       <div style="margin-bottom: 8px;">
         <span id="prompt-instruction" style="font-size: 0.88rem; font-weight: 700; color: #e2e3ec; text-shadow: 0 1px 4px rgba(0,0,0,0.9);">選出正確歌名</span>
@@ -1085,7 +1026,6 @@
       </div>
     </div>
 
-    <!-- 回合揭曉區 -->
     <div id="reveal-area" class="reveal-box hidden">
       <div style="color: var(--green); font-size: 0.76rem; font-weight: 800; letter-spacing: 1.2px;">ANSWER · 正解揭曉</div>
       <div id="reveal-title" style="font-size: 1.48rem; font-weight: 900; color: #fff; margin: 6px 0 3px;"></div>
@@ -1138,6 +1078,40 @@
     measurementId: "G-P3MFS84JF3"
   };
 
+  // ==========================================
+  // 高效非同步預載四張 .jpeg 場景圖（解碼進快取，零重複 404 請求）
+  // ==========================================
+  const SCENE_CARD_MAP = [
+    { cardId: "view-lobby", baseName: "bg-lobby" },
+    { cardId: "view-waiting", baseName: "bg-waiting" },
+    { cardId: "view-game", baseName: "bg-battle" },
+    { cardId: "view-finished", baseName: "bg-result" }
+  ];
+
+  function preloadAndBindSceneImage(cardId, baseName) {
+    const cardEl = document.getElementById(cardId);
+    if (!cardEl) return;
+
+    const tryLoad = (url, fallbackUrl) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = async () => {
+        if (img.decode) {
+          try { await img.decode(); } catch (_) {}
+        }
+        cardEl.style.backgroundImage = `var(--card-overlay), url("${url}")`;
+      };
+      img.onerror = () => {
+        if (fallbackUrl) tryLoad(fallbackUrl, null);
+      };
+      img.src = url;
+    };
+
+    tryLoad(`./${baseName}.jpeg`, `./${baseName}.JPEG`);
+  }
+
+  SCENE_CARD_MAP.forEach(({ cardId, baseName }) => preloadAndBindSceneImage(cardId, baseName));
+
   const app = initializeApp(STANDALONE_FIREBASE_CONFIG);
   const auth = getAuth(app);
   const db = getFirestore(app);
@@ -1169,11 +1143,11 @@
   let lastPlayStateKey = "";
   let currentClipMaxPlaySec = 3;
   let isPrepPhase = false;
-  let localMusicStartTimeMs = 0; // 本地音樂正式開播時間，用來精準計算耗時
+  let localMusicStartTimeMs = 0;
 
   let myExtendLevel = 0;
 
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 76; // 477.52
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 76;
 
   function showToast(msg) {
     const el = document.getElementById("toast-msg");
@@ -1249,7 +1223,6 @@
   window.onYouTubeIframeAPIReady = initYouTubePlayer;
   if (window.YT && window.YT.Player) initYouTubePlayer();
 
-  // 環繞黑膠唱片的圓形播放跑條動畫
   function startVinylRingProgress(durationSec, isRevealMode = false) {
     cancelAnimationFrame(ringAnimFrame);
     const circle = document.getElementById("clip-ring-circle");
@@ -1533,7 +1506,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  // 獎牌排名徽章產生器
   function renderRankBadge(idx) {
     if (idx === 0) return `<span class="rank-pill rank-1">🥇 1</span>`;
     if (idx === 1) return `<span class="rank-pill rank-2">🥈 2</span>`;
@@ -1702,7 +1674,7 @@
       }
     }
 
-    // 更新即時戰況列表（含獎牌徽章 + 本題耗時與得分 + 首殺加分標示）
+    // 更新即時戰況列表
     const sortedPlayers = [...playerEntries].sort((a, b) => b[1].score - a[1].score);
     document.getElementById("live-scoreboard").innerHTML = sortedPlayers.map(([uid, p], idx) => {
       const rankHtml = renderRankBadge(idx);
@@ -1721,7 +1693,6 @@
             <span style="font-size: 0.85rem; color: var(--text-sub);">${statusText}</span>
           </li>`;
       } else {
-        // round_end 揭曉狀態：顯示本題耗時與加幾分
         const answeredThisRound = p.answeredRound === roomData.currentRound;
         const guessText = answeredThisRound ? escapeHtml(p.selectedOption || "未填寫") : "未作答";
         const isSkipped = p.selectedOption === "（跳過）";
@@ -2105,7 +2076,6 @@
       if (timeLimit > 0) {
         speedBonus = Math.max(0, Math.round(300 * (1 - elapsedSec / timeLimit)));
       } else {
-        // 不限時模式：12 秒內依速度遞減給分，超過 12 秒保底 60 分
         speedBonus = Math.max(60, Math.round(300 * (1 - elapsedSec / 15)));
       }
 
@@ -2128,7 +2098,6 @@
     });
   }
 
-  // 房主在揭曉時統一結算「先答對加分」並寫入戰績歷史
   async function revealRoundAnswer() {
     if (roomData.status !== "playing") return;
     const round = roomData.currentRound;
@@ -2136,7 +2105,6 @@
     const correctSong = SONGS.find(s => s.id === songId);
 
     const playersObj = roomData.players || {};
-    // 找出本題答對的玩家，依答題時間（耗時短優先、同秒數則比較時間戳）排序
     const correctEntries = Object.entries(playersObj)
       .filter(([, p]) => p.answeredRound === round && p.isCorrect)
       .sort((a, b) => (a[1].answerTimeSec - b[1].answerTimeSec) || (a[1].answeredAtMs - b[1].answeredAtMs));
