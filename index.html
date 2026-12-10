@@ -8,14 +8,9 @@
     :root {
       --bg-color: #060913;
       --card-bg: rgba(18, 25, 43, 0.85);
-      --card-hover-border: #38bdf8;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent-cyan: #06b6d4;
-      --accent-purple: #a855f7;
-      --accent-yellow: #f59e0b;
-      --accent-rose: #f43f5e;
-      --accent-green: #10b981;
     }
 
     * {
@@ -28,10 +23,9 @@
     body {
       background-color: var(--bg-color);
       background-image:
-        url('./assets/lobby-bg.jpg'),
         url('./assets/lobby-bg.jpeg'),
+        url('./assets/lobby-bg.jpg'),
         url('./assets/lobby-bg.png'),
-        url('./assets/lobby-bg.webp'),
         linear-gradient(135deg, #060913 0%, #0d1527 100%);
       background-size: cover;
       background-position: center;
@@ -250,7 +244,7 @@
     <a href="./song-guess/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">🎵</div>
-        <img data-base="./assets/song-guess" src="./assets/song-guess.jpg" alt="雙人猜歌大賽" class="card-img" />
+        <img data-name="song-guess" src="./assets/song-guess.jpeg" alt="雙人猜歌大賽" class="card-img" />
         <span class="tag music">音樂競速 🎵</span>
       </div>
       <div class="card-content">
@@ -269,7 +263,7 @@
     <a href="./bombanana/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">💣</div>
-        <img data-base="./assets/bombanana" src="./assets/bombanana.jpg" alt="BOMBANANA 拆彈專家" class="card-img" />
+        <img data-name="bombanana" src="./assets/bombanana.jpeg" alt="BOMBANANA 拆彈專家" class="card-img" />
         <span class="tag coop">雙人合作 💣</span>
       </div>
       <div class="card-content">
@@ -288,7 +282,7 @@
     <a href="./battleship/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">🚢</div>
-        <img data-base="./assets/battleship" src="./assets/battleship.jpg" alt="海戰棋 Battleship" class="card-img" />
+        <img data-name="battleship" src="./assets/battleship.jpeg" alt="海戰棋 Battleship" class="card-img" />
         <span class="tag versus">策略對戰 🚢</span>
       </div>
       <div class="card-content">
@@ -307,7 +301,7 @@
     <a href="./1a2b/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">🔢</div>
-        <img data-base="./assets/1a2b" src="./assets/1a2b.jpg" alt="1A2B 猜數字" class="card-img" />
+        <img data-name="1a2b" src="./assets/1a2b.jpeg" alt="1A2B 猜數字" class="card-img" />
         <span class="tag logic">邏輯推理 🔢</span>
       </div>
       <div class="card-content">
@@ -326,7 +320,7 @@
     <a href="./bingo/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">🎯</div>
-        <img data-base="./assets/bingo" src="./assets/bingo.jpg" alt="賓果連線 Bingo" class="card-img" />
+        <img data-name="bingo" src="./assets/bingo.jpeg" alt="賓果連線 Bingo" class="card-img" />
         <span class="tag casual">休閒連線 🎯</span>
       </div>
       <div class="card-content">
@@ -345,7 +339,7 @@
     <a href="./dark-chess/" class="card">
       <div class="card-img-wrapper">
         <div class="card-img-fallback">♟️</div>
-        <img data-base="./assets/dark-chess" src="./assets/dark-chess.jpg" alt="台灣暗棋" class="card-img" />
+        <img data-name="dark-chess" src="./assets/dark-chess.jpeg" alt="台灣暗棋" class="card-img" />
         <span class="tag versus">經典棋類 ♟️</span>
       </div>
       <div class="card-content">
@@ -361,23 +355,32 @@
     </a>
   </main>
 
+  <footer>
+    Powered by Firebase Firestore & GitHub Pages
+  </footer>
+
   <script>
-    const exts = ['jpeg', 'png', 'webp', 'JPG', 'JPEG'];
     document.querySelectorAll('.card-img').forEach(img => {
+      const base = img.dataset.name;
+      const altName = base.replace('-', '_');
+      const candidates = [
+        `./assets/${base}.jpg`,
+        `./assets/${base}.png`,
+        `./assets/${base}.webp`,
+        `./assets/${base}.JPEG`,
+        `./assets/${base}.JPG`,
+        `./assets/${altName}.jpeg`,
+        `./assets/${altName}.jpg`
+      ];
       let idx = 0;
       img.addEventListener('error', () => {
-        if (idx < exts.length) {
-          img.src = `${img.dataset.base}.${exts[idx++]}`;
+        if (idx < candidates.length) {
+          img.src = candidates[idx++];
         } else {
           img.style.display = 'none';
         }
       });
     });
   </script>
-
-  <footer>
-    Powered by Firebase Firestore & GitHub Pages
-  </footer>
-
 </body>
 </html>
