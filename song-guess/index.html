@@ -118,7 +118,6 @@
       transform: translateY(-1px);
     }
 
-    /* 主卡片框框（由預載腳本注入已解碼的 .jpeg 背景圖，避免重複請求卡頓） */
     .glass-card {
       background-color: #121218;
       background-image: var(--card-overlay);
@@ -216,6 +215,27 @@
       border-color: var(--gold);
       box-shadow: 0 0 0 3px var(--gold-glow), inset 0 2px 6px rgba(0, 0, 0, 0.55);
       background: rgba(14, 14, 20, 0.95);
+    }
+    .input-field.shake-error {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(255, 71, 105, 0.35);
+      animation: shakeX 0.32s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .typing-feedback {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ff8a9e;
+      margin-top: 6px;
+      min-height: 18px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
     }
 
     .clear-input-btn {
@@ -846,22 +866,6 @@
   </style>
 </head>
 <body>
-  <a href="../" style="
-  position: fixed;
-  top: 14px;
-  left: 14px;
-  z-index: 9999;
-  padding: 8px 14px;
-  background: rgba(15, 23, 42, 0.85);
-  color: #f8fafc;
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  backdrop-filter: blur(6px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-">← 返回大廳</a>
 
 <div id="yt-wrapper"><div id="yt-player"></div></div>
 <div id="toast-msg"></div>
@@ -876,7 +880,7 @@
         <small>GOLDEN EAR · 音感爭霸戰</small>
       </div>
     </div>
-    <a href="index.html" class="back-link">← 返回大廳</a>
+    <a href="../" class="back-link">← 返回大廳</a>
   </header>
 
   <!-- 畫面 1：建立 / 加入房間 -->
@@ -1016,10 +1020,11 @@
 
       <div id="typing-container" class="hidden" style="margin-top: 10px;">
         <div class="input-wrap">
-          <input type="text" id="typing-input" class="input-field" placeholder="輸入歌名（4字以上容許2錯字）…" autocomplete="off" />
+          <input type="text" id="typing-input" class="input-field" placeholder="輸入歌名（答對前可無限次嘗試）…" autocomplete="off" />
           <button type="button" class="clear-input-btn" id="btn-clear-typing" title="清空輸入" onclick="clearTypingInput()">✕</button>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1.55fr; gap: 10px; margin-top: 10px;">
+        <div class="typing-feedback" id="typing-feedback"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1.55fr; gap: 10px; margin-top: 6px;">
           <button type="button" class="btn btn-secondary" id="btn-skip-typing" onclick="skipTypingAnswer()">🤷 不知道（跳過）</button>
           <button type="button" class="btn btn-gold" id="btn-submit-typing" onclick="submitTypingAnswer()">送出答案</button>
         </div>
@@ -1065,9 +1070,6 @@
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { SONGS } from "./songs.js";
 
-  // ==========================================
-  // 1. 填入你的 Firebase 設定 (與其他遊戲共用即可)
-  // ==========================================
   const STANDALONE_FIREBASE_CONFIG = {
     apiKey: "AIzaSyCE-05nCr0JTgFo-3J-7dvs3s_8HuIX4fc",
     authDomain: "games-77f1c.firebaseapp.com",
@@ -1078,9 +1080,7 @@
     measurementId: "G-P3MFS84JF3"
   };
 
-  // ==========================================
-  // 高效非同步預載四張 .jpeg 場景圖（解碼進快取，零重複 404 請求）
-  // ==========================================
+  // 非同步預載四張 .jpeg 場景圖
   const SCENE_CARD_MAP = [
     { cardId: "view-lobby", baseName: "bg-lobby" },
     { cardId: "view-waiting", baseName: "bg-waiting" },
@@ -1144,6 +1144,7 @@
   let currentClipMaxPlaySec = 3;
   let isPrepPhase = false;
   let localMusicStartTimeMs = 0;
+  let lastWrongTypingAttempt = ""; // 記錄打字模式最後一次猜錯的內容
 
   let myExtendLevel = 0;
 
@@ -1165,7 +1166,7 @@
       document.getElementById("join-code").value = roomParam.toUpperCase();
     }
   }).catch(err => {
-    alert("Firebase 連線失敗，請檢查 STANDALONE_FIREBASE_CONFIG：\n" + err.message);
+    alert("Firebase 連線失敗：" + err.message);
   });
 
   function initYouTubePlayer() {
@@ -1374,30 +1375,66 @@
   window.createRoom = async function () {
     if (SONGS.length < 4) return alert("songs.js 曲庫數量過少！");
     const name = document.getElementById("player-name").value.trim() || "房主";
-    if (!currentUser) return alert("連線初始化中，請稍候");
+    if (!currentUser) return showToast("連線初始化中，請稍候");
 
     if (isPlayerReady && ytPlayer) { ytPlayer.playVideo(); ytPlayer.pauseVideo(); }
 
     const code = generateRoomCode();
     const allArtistNames = ALL_ARTISTS.map(([a]) => a);
 
-    await setDoc(doc(db, "song_rooms", code), {
-      hostId: currentUser.uid,
-      targetRounds: 10,
-      clipDuration: 3,
-      clipPosition: "chorus",
-      answerTimeLimit: 20,
-      answerMode: "choice_4",
-      selectedArtists: allArtistNames,
-      status: "waiting",
-      totalRounds: 10,
-      currentRound: 0,
-      songQueue: [],
-      roundHistory: [],
-      currentSong: null,
-      answerReveal: null,
-      players: {
-        [currentUser.uid]: {
+    try {
+      await setDoc(doc(db, "song_rooms", code), {
+        hostId: currentUser.uid,
+        targetRounds: 10,
+        clipDuration: 3,
+        clipPosition: "chorus",
+        answerTimeLimit: 20,
+        answerMode: "choice_4",
+        selectedArtists: allArtistNames,
+        status: "waiting",
+        totalRounds: 10,
+        currentRound: 0,
+        songQueue: [],
+        roundHistory: [],
+        currentSong: null,
+        answerReveal: null,
+        players: {
+          [currentUser.uid]: {
+            name,
+            score: 0,
+            answeredRound: 0,
+            selectedOption: null,
+            isCorrect: false,
+            isFuzzy: false,
+            answerTimeSec: 0,
+            answeredAtMs: 0,
+            roundBasePoints: 0,
+            roundTotalPoints: 0,
+            firstBonus: 0
+          }
+        }
+      });
+      enterRoom(code);
+    } catch (err) {
+      alert("建立房間失敗：" + err.message);
+    }
+  };
+
+  window.joinRoom = async function () {
+    const name = document.getElementById("player-name").value.trim() || "玩家";
+    const code = document.getElementById("join-code").value.trim().toUpperCase();
+    if (code.length !== 4) return showToast("⚠️ 請輸入 4 碼房號");
+    if (!currentUser) return showToast("連線初始化中，請稍候");
+
+    if (isPlayerReady && ytPlayer) { ytPlayer.playVideo(); ytPlayer.pauseVideo(); }
+
+    try {
+      const roomRef = doc(db, "song_rooms", code);
+      const snap = await getDoc(roomRef);
+      if (!snap.exists()) return showToast("❌ 找不到此房間，請確認房號");
+
+      await updateDoc(roomRef, {
+        [`players.${currentUser.uid}`]: {
           name,
           score: 0,
           answeredRound: 0,
@@ -1410,41 +1447,12 @@
           roundTotalPoints: 0,
           firstBonus: 0
         }
-      }
-    });
+      });
 
-    enterRoom(code);
-  };
-
-  window.joinRoom = async function () {
-    const name = document.getElementById("player-name").value.trim() || "玩家";
-    const code = document.getElementById("join-code").value.trim().toUpperCase();
-    if (code.length !== 4) return showToast("⚠️ 請輸入 4 碼房號");
-    if (!currentUser) return showToast("連線初始化中，請稍候");
-
-    if (isPlayerReady && ytPlayer) { ytPlayer.playVideo(); ytPlayer.pauseVideo(); }
-
-    const roomRef = doc(db, "song_rooms", code);
-    const snap = await getDoc(roomRef);
-    if (!snap.exists()) return showToast("❌ 找不到此房間，請確認房號");
-
-    await updateDoc(roomRef, {
-      [`players.${currentUser.uid}`]: {
-        name,
-        score: 0,
-        answeredRound: 0,
-        selectedOption: null,
-        isCorrect: false,
-        isFuzzy: false,
-        answerTimeSec: 0,
-        answeredAtMs: 0,
-        roundBasePoints: 0,
-        roundTotalPoints: 0,
-        firstBonus: 0
-      }
-    });
-
-    enterRoom(code);
+      enterRoom(code);
+    } catch (err) {
+      alert("加入房間失敗：" + err.message);
+    }
   };
 
   function enterRoom(code) {
@@ -1568,7 +1576,7 @@
         startBtn.textContent = `開始對戰（共 ${actualRounds} 題 / 曲庫 ${filteredPool.length} 首）`;
       }
 
-      const modeNames = { choice_4: "四選一", choice_6: "六選一", choice_9: "九選一", typing: "打字搶答（容許2錯字）" };
+      const modeNames = { choice_4: "四選一", choice_6: "六選一", choice_9: "九選一", typing: "打字搶答（答對前無限嘗試）" };
       const posLabel = roomData.clipPosition === "random" ? "隨機片段" : "副歌高潮";
       const timeLabel = roomData.answerTimeLimit === 0 ? "不限時" : `${roomData.answerTimeLimit} 秒`;
       document.getElementById("guest-rules-summary").innerHTML =
@@ -1593,6 +1601,7 @@
       if (lastPlayStateKey !== playKey && roomData.currentSong) {
         lastPlayStateKey = playKey;
         myExtendLevel = 0;
+        lastWrongTypingAttempt = "";
         startThreeSecondPrepAndPlay();
       }
 
@@ -1601,7 +1610,7 @@
       const isTyping = roomData.answerMode === "typing";
 
       document.getElementById("prompt-instruction").textContent = isTyping
-        ? "輸入完整歌名（4字以上容許2錯字）"
+        ? "輸入完整歌名（答對前可一直輸入）"
         : "選出正確歌名";
 
       document.getElementById("options-container").classList.toggle("hidden", isTyping);
@@ -1612,14 +1621,23 @@
         const submitBtn = document.getElementById("btn-submit-typing");
         const skipBtn = document.getElementById("btn-skip-typing");
         const clearBtn = document.getElementById("btn-clear-typing");
+        const feedbackEl = document.getElementById("typing-feedback");
+
         const lockInput = hasAnswered || isPrepPhase;
         inputEl.disabled = lockInput;
         submitBtn.disabled = lockInput;
         skipBtn.disabled = lockInput;
         clearBtn.disabled = lockInput;
-        if (!hasAnswered && inputEl.dataset.round !== String(roomData.currentRound)) {
+
+        if (inputEl.dataset.round !== String(roomData.currentRound)) {
           inputEl.value = "";
           inputEl.dataset.round = String(roomData.currentRound);
+          feedbackEl.textContent = "";
+          inputEl.classList.remove("shake-error");
+        }
+        if (hasAnswered) {
+          feedbackEl.textContent = myData.isCorrect ? "✅ 已答對，等待其他玩家！" : "已跳過本題";
+          feedbackEl.style.color = myData.isCorrect ? "var(--green)" : "var(--text-sub)";
         }
       } else {
         const gridClass = roomData.answerMode === "choice_9" ? "g-9" : (roomData.answerMode === "choice_6" ? "g-6" : "g-4");
@@ -1682,8 +1700,8 @@
 
       if (roomData.status === "playing") {
         const statusText = p.answeredRound === roomData.currentRound
-          ? "✅ 已作答"
-          : (isPrepPhase ? "👀 看選項中" : "⏳ 聽歌中");
+          ? "✅ 已完成"
+          : (isPrepPhase ? "👀 看題目中" : "⏳ 猜歌中");
         return `
           <li class="${topClass}">
             <div style="display: flex; align-items: center;">
@@ -1694,7 +1712,7 @@
           </li>`;
       } else {
         const answeredThisRound = p.answeredRound === roomData.currentRound;
-        const guessText = answeredThisRound ? escapeHtml(p.selectedOption || "未填寫") : "未作答";
+        const guessText = answeredThisRound ? escapeHtml(p.selectedOption || "未填寫") : "未猜中";
         const isSkipped = p.selectedOption === "（跳過）";
         const mark = !answeredThisRound ? "⌛" : (p.isCorrect ? "⭕" : (isSkipped ? "🏳️" : "❌"));
         const fuzzyBadge = (answeredThisRound && p.isCorrect && p.isFuzzy) ? `<span class="fuzzy-tag">容錯通過</span>` : "";
@@ -1706,10 +1724,10 @@
           : (p.isCorrect ? "var(--green)" : "#ff8a9e");
 
         const timeAndGain = !answeredThisRound
-          ? "未作答 · +0 分"
+          ? "時間到未猜中 · +0 分"
           : (p.isCorrect
               ? `⚡ ${p.answerTimeSec}s 答對 · +${p.roundTotalPoints} 分`
-              : `${p.answerTimeSec}s 作答 · +0 分`);
+              : `${p.answerTimeSec}s 跳過 · +0 分`);
         const gainColor = (answeredThisRound && p.isCorrect) ? "var(--gold-bright)" : "var(--text-dim)";
 
         return `
@@ -2019,9 +2037,15 @@
     await recordAnswer(chosenTitle, isCorrect, false);
   };
 
+  // 打字模式：答對前可以一直打，答錯不鎖定回合，僅本地提示並保留繼續輸入
   window.submitTypingAnswer = async function () {
     if (isPrepPhase) return;
-    const rawInput = document.getElementById("typing-input").value.trim();
+    const myData = roomData?.players?.[currentUser.uid];
+    if (myData && myData.answeredRound === roomData.currentRound) return;
+
+    const inputEl = document.getElementById("typing-input");
+    const feedbackEl = document.getElementById("typing-feedback");
+    const rawInput = inputEl.value.trim();
     if (!rawInput) return;
 
     const round = roomData.currentRound;
@@ -2041,7 +2065,22 @@
       }
     }
 
-    await recordAnswer(rawInput, matched, fuzzy);
+    if (!matched) {
+      lastWrongTypingAttempt = rawInput;
+      feedbackEl.style.color = "#ff8a9e";
+      feedbackEl.textContent = `❌「${rawInput}」不是這首，請繼續猜！`;
+      inputEl.classList.remove("shake-error");
+      void inputEl.offsetWidth; // 觸發重播震動動畫
+      inputEl.classList.add("shake-error");
+      inputEl.focus();
+      inputEl.select();
+      return;
+    }
+
+    feedbackEl.style.color = "var(--green)";
+    feedbackEl.textContent = "✅ 答對了！";
+    inputEl.classList.remove("shake-error");
+    await recordAnswer(rawInput, true, fuzzy);
   };
 
   window.skipTypingAnswer = async function () {
@@ -2130,7 +2169,7 @@
       records[uid] = {
         name: p.name,
         answered,
-        guess: answered ? (p.selectedOption || "未填寫") : "未作答",
+        guess: answered ? (p.selectedOption || "未填寫") : "未猜中",
         isCorrect,
         isFuzzy: answered ? Boolean(p.isFuzzy) : false,
         timeSec: answered ? (p.answerTimeSec || 0) : 0,
