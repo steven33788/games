@@ -981,7 +981,7 @@
 
     <!-- 黑膠唱盤舞台 + 環繞圓形播放跑條 -->
     <div class="turntable-stage">
-      <div class="turntable-unit" title="點擊黑膠唱片重播" onclick="handleVinylClick()">
+      <div class="turntable-unit" onclick="handleVinylClick()">
         <svg class="clip-ring-svg" viewBox="0 0 162 162">
           <circle class="clip-ring-bg" cx="81" cy="81" r="76" />
           <circle class="clip-ring-progress" id="clip-ring-circle" cx="81" cy="81" r="76" />
@@ -1144,7 +1144,6 @@
   let currentClipMaxPlaySec = 3;
   let isPrepPhase = false;
   let localMusicStartTimeMs = 0;
-  let lastWrongTypingAttempt = ""; // 記錄打字模式最後一次猜錯的內容
 
   let myExtendLevel = 0;
 
@@ -1199,7 +1198,7 @@
               if (roomData?.status === "round_end") {
                 document.getElementById("audio-status").textContent = "⏸ 揭曉片段播畢";
               } else {
-                document.getElementById("audio-status").textContent = `⏸ ${dur} 秒片段播畢（點擊黑膠重播）`;
+                document.getElementById("audio-status").textContent = `⏸ ${dur} 秒片段播畢`;
               }
             }, dur * 1000);
           } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
@@ -1214,7 +1213,7 @@
             document.getElementById("audio-status").textContent = "⚠️ 此首版權受限，自動更換曲目…";
             await replaceBrokenSong();
           } else {
-            document.getElementById("audio-status").textContent = `⚠️ 播放受限 (碼 ${event.data})，點擊黑膠重試`;
+            document.getElementById("audio-status").textContent = `⚠️ 播放受限 (碼 ${event.data})`;
           }
         }
       }
@@ -1350,16 +1349,32 @@
 
   async function replaceBrokenSong() {
     const pool = getFilteredSongs(roomData.selectedArtists);
-    const usedIds = new Set(roomData.songQueue);
-    const candidates = pool.filter(s => !usedIds.has(s.id));
+    const usedInRoom = new Set([...(roomData.playedSongIds || []), ...(roomData.songQueue || [])]);
+    const usedArtistsThisGame = new Set(
+      (roomData.songQueue || [])
+        .map(id => SONGS.find(s => s.id === id)?.artist?.trim())
+        .filter(Boolean)
+    );
+
+    // 優先找「同房間沒出過」且「本局尚未出現該歌手」的歌曲
+    let candidates = pool.filter(s => !usedInRoom.has(s.id) && !usedArtistsThisGame.has((s.artist || "").trim()));
+    if (candidates.length === 0) {
+      candidates = pool.filter(s => !usedInRoom.has(s.id));
+    }
+    if (candidates.length === 0) {
+      const currentQueueSet = new Set(roomData.songQueue || []);
+      candidates = pool.filter(s => !currentQueueSet.has(s.id));
+    }
     if (candidates.length === 0) return;
 
     const replacement = candidates[Math.floor(Math.random() * candidates.length)];
     const newQueue = [...roomData.songQueue];
     newQueue[roomData.currentRound - 1] = replacement.id;
+    const updatedPlayed = Array.from(new Set([...(roomData.playedSongIds || []), replacement.id]));
 
     await updateDoc(doc(db, "song_rooms", currentRoomCode), {
       songQueue: newQueue,
+      playedSongIds: updatedPlayed,
       roundStartTime: serverTimestamp(),
       currentSong: buildQuestionPayload(replacement, roomData.answerMode, roomData.clipPosition)
     });
@@ -1395,6 +1410,7 @@
         totalRounds: 10,
         currentRound: 0,
         songQueue: [],
+        playedSongIds: [],
         roundHistory: [],
         currentSong: null,
         answerReveal: null,
@@ -1601,7 +1617,6 @@
       if (lastPlayStateKey !== playKey && roomData.currentSong) {
         lastPlayStateKey = playKey;
         myExtendLevel = 0;
-        lastWrongTypingAttempt = "";
         startThreeSecondPrepAndPlay();
       }
 
@@ -1912,15 +1927,79 @@
     return Number(targetSong.start ?? 60);
   }
 
+  // 核心抽題邏輯：
+  // 1. 排除同房間先前局次已出過的歌（若剩餘不足一局，才重置歷史並僅排除上一局剛出過的歌）
+  // 2. 單局內同一位歌手最多只出 1 首（若入選歌手數少於題數，所有歌手各出 1 首後才從剩餘歌曲補齊）
+  function selectRoundSongs(filteredPool, targetRounds, playedSongIds = [], lastSongQueue = []) {
+    const totalRounds = Math.min(targetRounds, filteredPool.length);
+    const playedSet = new Set(playedSongIds);
+    let candidatePool = filteredPool.filter(s => !playedSet.has(s.id));
+    let nextPlayedHistory = [...playedSongIds];
+
+    if (candidatePool.length < totalRounds) {
+      const lastQueueSet = new Set(lastSongQueue);
+      const nonLastPool = filteredPool.filter(s => !lastQueueSet.has(s.id));
+      candidatePool = nonLastPool.length >= totalRounds ? nonLastPool : [...filteredPool];
+      nextPlayedHistory = [];
+    }
+
+    // 依歌手分組並各自洗牌
+    const byArtist = new Map();
+    candidatePool.forEach(song => {
+      const artistKey = (song.artist || "未知歌手").trim();
+      if (!byArtist.has(artistKey)) byArtist.set(artistKey, []);
+      byArtist.get(artistKey).push(song);
+    });
+
+    const artistBuckets = Array.from(byArtist.values())
+      .map(list => list.sort(() => Math.random() - 0.5))
+      .sort(() => Math.random() - 0.5);
+
+    const chosenSongs = [];
+    const chosenIds = new Set();
+
+    // 第一輪：每位歌手最多抽 1 首，確保單局內同歌手不重複
+    for (const bucket of artistBuckets) {
+      if (chosenSongs.length >= totalRounds) break;
+      const pick = bucket.shift();
+      if (pick) {
+        chosenSongs.push(pick);
+        chosenIds.add(pick.id);
+      }
+    }
+
+    // 若入選歌手數 < 題數，從各歌手剩餘歌曲輪流補齊至 totalRounds
+    if (chosenSongs.length < totalRounds) {
+      const remaining = artistBuckets.flat().filter(s => !chosenIds.has(s.id)).sort(() => Math.random() - 0.5);
+      for (const s of remaining) {
+        if (chosenSongs.length >= totalRounds) break;
+        chosenSongs.push(s);
+        chosenIds.add(s.id);
+      }
+    }
+
+    // 打亂最終出題順序
+    chosenSongs.sort(() => Math.random() - 0.5);
+    const updatedPlayedIds = Array.from(new Set([...nextPlayedHistory, ...chosenSongs.map(s => s.id)]));
+
+    return { chosenSongs, updatedPlayedIds };
+  }
+
   window.startGame = async function () {
     const filtered = getFilteredSongs(roomData.selectedArtists);
     if (filtered.length === 0) return;
 
     const targetR = Number(roomData.targetRounds || 10);
-    const totalRounds = Math.min(targetR, filtered.length);
-    const shuffled = [...filtered].sort(() => Math.random() - 0.5).slice(0, totalRounds);
-    const queueIds = shuffled.map(s => s.id);
-    const firstSong = shuffled[0];
+    const { chosenSongs, updatedPlayedIds } = selectRoundSongs(
+      filtered,
+      targetR,
+      roomData.playedSongIds || [],
+      roomData.songQueue || []
+    );
+
+    const totalRounds = chosenSongs.length;
+    const queueIds = chosenSongs.map(s => s.id);
+    const firstSong = chosenSongs[0];
 
     const resetPlayers = {};
     Object.entries(roomData.players).forEach(([uid, p]) => {
@@ -1944,6 +2023,7 @@
       totalRounds,
       currentRound: 1,
       songQueue: queueIds,
+      playedSongIds: updatedPlayedIds,
       roundHistory: [],
       roundStartTime: serverTimestamp(),
       currentSong: buildQuestionPayload(firstSong, roomData.answerMode, roomData.clipPosition),
@@ -2037,7 +2117,6 @@
     await recordAnswer(chosenTitle, isCorrect, false);
   };
 
-  // 打字模式：答對前可以一直打，答錯不鎖定回合，僅本地提示並保留繼續輸入
   window.submitTypingAnswer = async function () {
     if (isPrepPhase) return;
     const myData = roomData?.players?.[currentUser.uid];
@@ -2066,11 +2145,10 @@
     }
 
     if (!matched) {
-      lastWrongTypingAttempt = rawInput;
       feedbackEl.style.color = "#ff8a9e";
       feedbackEl.textContent = `❌「${rawInput}」不是這首，請繼續猜！`;
       inputEl.classList.remove("shake-error");
-      void inputEl.offsetWidth; // 觸發重播震動動畫
+      void inputEl.offsetWidth;
       inputEl.classList.add("shake-error");
       inputEl.focus();
       inputEl.select();
