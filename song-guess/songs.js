@@ -714,13 +714,6 @@ export const SONGS = [
     "start": 78
   },
   {
-    "id": "yt_0103",
-    "title": "暗號",
-    "artist": "周杰倫",
-    "ytId": "EU9-clxTh4A",
-    "start": 189
-  },
-  {
     "id": "yt_0104",
     "title": "煙花易冷",
     "artist": "周杰倫",
@@ -1951,13 +1944,6 @@ export const SONGS = [
     "artist": "莫文蔚",
     "ytId": "-mBfEdrrBVM",
     "start": 15
-  },
-  {
-    "id": "yt_0280",
-    "title": "忽然之間",
-    "artist": "莫文蔚",
-    "ytId": "v8vAhKvysFw",
-    "start": 36
   },
   {
     "id": "yt_0281",
@@ -3451,13 +3437,6 @@ export const SONGS = [
     "start": 65
   },
   {
-    "id": "yt_0494",
-    "title": "天灰",
-    "artist": "S.H.E",
-    "ytId": "jlFPmLV1WEM",
-    "start": 63
-  },
-  {
     "id": "yt_0495",
     "title": "美麗新世界",
     "artist": "S.H.E",
@@ -3743,13 +3722,6 @@ export const SONGS = [
     "artist": "徐佳瑩",
     "ytId": "OQgaR0q9YA0",
     "start": 90
-  },
-  {
-    "id": "yt_0536",
-    "title": "行走的魚",
-    "artist": "徐佳瑩",
-    "ytId": "yRYKdwE2XT4",
-    "start": 68
   },
   {
     "id": "yt_0537",
@@ -4299,7 +4271,7 @@ export const SONGS = [
   },
   {
     "id": "yt_0615",
-    "title": "Love Love Love",
+    "title": "愛愛愛",
     "artist": "方大同",
     "ytId": "pthz7n9uc-s",
     "start": 42
